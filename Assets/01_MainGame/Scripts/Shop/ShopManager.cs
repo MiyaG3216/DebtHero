@@ -62,10 +62,11 @@ public class ShopManager : MonoBehaviour
     private void Start()
     {
         // ラスボスのヒントを取得
+        var trait = (GameDataManager.Instance != null) ? GameDataManager.Instance.CurrentFinalBossTrait : BossTraitType.None;
         string hint = "ボスの情報はまだない...";
         if (GameDataManager.Instance != null)
         {
-            hint = GameDataManager.Instance.GetBossHintText();
+            hint = GameMasterData.GetBossTraitRumor(trait);
 
             // ショップ訪問回数を取得
             if (GameDataManager.Instance.CurrentStageIndex > 4) ShopVisitCount = 1;
@@ -165,20 +166,6 @@ public class ShopManager : MonoBehaviour
         }
 
         return price;
-    }
-
-    // ダイスの説明文を取得
-    public string GetDiceDescription(DiceType type)
-    {
-        switch (type)
-        {
-            case DiceType.Odd: return "1,3,5 が出やすい";
-            case DiceType.Even: return "2,4,6 が出やすい";
-            case DiceType.Straight: return "2,3,4,5 がすこし出やすい";
-            case DiceType.HighRoller: return "4,5,6 が出やすい";
-            case DiceType.LowRoller: return "1,2,3 が出やすい";
-            default: return "";
-        }
     }
 
     // ダイスリストを取得

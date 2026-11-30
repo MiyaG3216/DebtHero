@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using UnityEditor.ShaderKeywordFilter;
 
 // ※デバッグ用
 [System.Serializable]
@@ -47,13 +48,40 @@ public class GameDataManager : MonoBehaviour
 
     [Header("パッシブアイテム")]
     public List<PassiveType> AcquiredPassive = new List<PassiveType>();
+    [SerializeField] private Sprite _iconDiceCup;
     [SerializeField] private Sprite _iconGoldCard;
-    [SerializeField] private Sprite _iconVipCard;
     [SerializeField] private Sprite _iconMagicianSet;
+    [SerializeField] private Sprite _iconMetalDetector;
     [SerializeField] private Sprite _iconPlatinumBank;
     [SerializeField] private Sprite _iconShowdownMedal;
-    [SerializeField] private Sprite _iconDIceCup;
-    [SerializeField] private Sprite _iconMetalDetector;
+    [SerializeField] private Sprite _iconVipCard;
+
+    [Header("エンチャントシール")]
+    [SerializeField] private Sprite _sealIconAsymmetry;
+    [SerializeField] private Sprite _sealIconBlaze;
+    [SerializeField] private Sprite _sealIconFrost;
+    [SerializeField] private Sprite _sealIconGamble;
+    [SerializeField] private Sprite _sealIconLegion;
+    [SerializeField] private Sprite _sealIconMaverick;
+    [SerializeField] private Sprite _sealIconSpark;
+    [SerializeField] private Sprite _sealIconSymmetry;
+    [SerializeField] private Sprite _sealIconTreasure;
+
+    [Header("ダイス用テクスチャ")]
+    [SerializeField] private Texture2D _normalDiceTexture;
+    [SerializeField] private Texture2D _oddDiceTexture;
+    [SerializeField] private Texture2D _evenDiceTexture;
+    [SerializeField] private Texture2D _hirollerDiceTexture;
+    [SerializeField] private Texture2D _lowrollerDiceTexture;
+    [SerializeField] private Texture2D _straightDiceTexture;
+
+    [Header("ショップアイテム")]
+    [SerializeField] private Sprite _diceIconEven;
+    [SerializeField] private Sprite _diceIconHiroller;
+    [SerializeField] private Sprite _diceIconLowroller;
+    [SerializeField] private Sprite _diceIconNomal;
+    [SerializeField] private Sprite _diceIconOdd;
+    [SerializeField] private Sprite _diceIconStraight;
 
     public BossTraitType CurrentFinalBossTrait = BossTraitType.None;
 
@@ -178,27 +206,6 @@ public class GameDataManager : MonoBehaviour
         return null;
     }
 
-    public string GetBossHintText()
-    {
-        switch (CurrentFinalBossTrait)
-        {
-            case BossTraitType.DisableEven:
-                return "本社のボスは【偶数】が含まれる役を【半減】らしい...";
-
-            case BossTraitType.DisableOdd:
-                return "本社のボスは【奇数】が含まれる役を【半減】らしい...";
-
-            case BossTraitType.DisableHighHand:
-                return "本社のボスは【大技】を【半減】してくるらしい...";
-
-            case BossTraitType.HalfPair:
-                return "本社のボスは【ペア系】の役を【65%】に押さえこんでしまうそうだ...";
-
-            default:
-                return "ボスに関する情報はまだない...";
-        }
-    }
-
     // パッシブアイテムを持っているか判定する
     public bool HasPassive(PassiveType type)
     {
@@ -210,14 +217,60 @@ public class GameDataManager : MonoBehaviour
     {
         switch (type)
         {
+            case PassiveType.DiceCup: return _iconDiceCup;
             case PassiveType.GoldCard: return _iconGoldCard;
-            case PassiveType.VipCard: return _iconVipCard;
             case PassiveType.MagicianSet: return _iconMagicianSet;
+            case PassiveType.MetalDerector: return _iconMetalDetector;
             case PassiveType.PlatinumBank: return _iconPlatinumBank;
             case PassiveType.ShowdownMedal: return _iconShowdownMedal;
-            case PassiveType.DiceCup: return _iconDIceCup;
-            case PassiveType.MetalDerector: return _iconMetalDetector;
+            case PassiveType.VipCard: return _iconVipCard;
             default: return null;
+        }
+    }
+
+    // シール画像を取得
+    public Sprite GetSealIcon(SealType type)
+    {
+        switch (type)
+        {
+            case SealType.Asymmetry: return _sealIconAsymmetry;
+            case SealType.Blaze: return _sealIconBlaze;
+            case SealType.Frost: return _sealIconFrost;
+            case SealType.Gamble: return _sealIconGamble;
+            case SealType.Legion: return _sealIconLegion;
+            case SealType.Maverick: return _sealIconMaverick;
+            case SealType.Spark: return _sealIconSpark;
+            case SealType.Symmetry: return _sealIconSymmetry;
+            case SealType.Treasure: return _sealIconTreasure;
+            default: return null;
+        }
+    }
+
+    // ダイステクスチャを取得
+    public Texture2D GetDiceTexture(DiceType type)
+    {
+        switch (type)
+        {
+            case DiceType.Even: return _evenDiceTexture;
+            case DiceType.HighRoller: return _hirollerDiceTexture;
+            case DiceType.LowRoller: return _lowrollerDiceTexture;
+            case DiceType.Odd: return _oddDiceTexture;
+            case DiceType.Straight: return _straightDiceTexture;
+            default: return _normalDiceTexture;
+        }
+    }
+
+    // ダイス画像（ショップ）を取得
+    public Sprite GetDiceIcon(DiceType type)
+    {
+        switch (type)
+        {
+            case DiceType.Even: return _diceIconEven;
+            case DiceType.HighRoller: return _diceIconHiroller;
+            case DiceType.LowRoller: return _diceIconLowroller;
+            case DiceType.Odd: return _diceIconOdd;
+            case DiceType.Straight: return _diceIconStraight;
+            default: return _diceIconNomal;
         }
     }
 }

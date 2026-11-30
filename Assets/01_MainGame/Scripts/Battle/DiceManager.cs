@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -34,6 +36,11 @@ public class DiceManager : MonoBehaviour
         DiceType.Nomal,
         DiceType.Nomal
     };
+
+    [Header("エリア整列管理")]
+    // -1は空欄
+    [SerializeField] private int[] _keepSlots = new int[5] { -1, -1, -1, -1, -1 };
+    [SerializeField] private int[] _rerollSlots = new int[5] { -1, -1, -1, -1, -1 };
 
     [Header("確認用")]
     public List<Dice> DiceList = new List<Dice>();
@@ -74,6 +81,13 @@ public class DiceManager : MonoBehaviour
     {
         if (_cheatingManager != null) _cheatingManager.OnNewTurnStarted();
 
+        // キープ・リロールエリアを初期化
+        for (int i = 0; i < 5; i++)
+        {
+            _keepSlots[i] = -1;
+            _rerollSlots[i] = -1;
+        }
+
         int maxRerolls = (GameDataManager.Instance != null && GameDataManager.Instance.HasPassive(PassiveType.DiceCup)) ? 4 : _maxRerollCount;
         RemainingRerolls = maxRerolls;
         IsTurnActive = true;
@@ -96,7 +110,7 @@ public class DiceManager : MonoBehaviour
         }
 
         // ジャラジャラ音を再生
-        if(SoundManager.Instance != null)
+        if (SoundManager.Instance != null)
         {
             SoundManager.Instance.StartDiceShake();
         }
@@ -133,12 +147,36 @@ public class DiceManager : MonoBehaviour
     {
         if (index < 0 || index >= DiceList.Count) return;
 
-        DiceList[index].ToggleKeep();
+        bool currentlyKept = DiceList[index].IsKept;
+        bool nextKept = !currentlyKept;
 
-        // キープ時物理ダイスも固定する
-        if (index < _diceViews.Count && _diceViews[index] != null)
+        DiceList[index].IsKept = nextKept;
+
+        if (nextKept)
         {
-            _diceViews[index].SetKeepState(DiceList[index].IsKept);
+            // リロールエリアにいた場合、そのスロットを空欄にする
+            ClearFromSlots(_rerollSlots, index);
+
+            // キープリストに追加
+            int targetSlot = GetFirstEmptySlot(_keepSlots);
+            if (targetSlot != -1)
+            {
+                _keepSlots[targetSlot] = index;
+                _diceViews[index].MoveToDock(DiceZoneState.Kept, targetSlot);
+            }
+        }
+        else
+        {
+            // リロールエリアにいた場合、そのスロットを空欄にする
+            ClearFromSlots(_keepSlots, index);
+
+            // リロールリストに追加
+            int targetSlot = GetFirstEmptySlot(_rerollSlots);
+            if (targetSlot != -1)
+            {
+                _rerollSlots[targetSlot] = index;
+                _diceViews[index].MoveToDock(DiceZoneState.Reroll, targetSlot);
+            }
         }
     }
 
@@ -238,10 +276,32 @@ public class DiceManager : MonoBehaviour
         }
 
         // ジャラジャラ音停止 + 投げる音を再生
-        if(SoundManager.Instance != null)
+        if (SoundManager.Instance != null)
         {
             SoundManager.Instance.StopDiceShake();
             SoundManager.Instance.PlaySE(SeType.DiceThrow);
+        }
+    }
+
+    // 一番若い空きスロット探す
+    private int GetFirstEmptySlot(int[] slots)
+    {
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i] == -1) return i;
+        }
+        return 0;   // リストが埋まっている際のフォールバック
+    }
+
+    private void ClearFromSlots(int[] slots, int diceIndex)
+    {
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i] == diceIndex)
+            {
+                slots[i] = -1;
+                break;
+            }
         }
     }
 }
