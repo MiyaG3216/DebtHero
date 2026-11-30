@@ -119,6 +119,40 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &33586426
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 33586427}
+  m_Layer: 0
+  m_Name: Field
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &33586427
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 33586426}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1759726422}
+  - {fileID: 1078371255}
+  - {fileID: 573026820}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &111900094
 GameObject:
   m_ObjectHideFlags: 0
@@ -421,7 +455,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 33586427}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 023dd0871cbc3b14c850d3349006d61b, type: 3}
       propertyPath: m_LocalScale.x
@@ -445,15 +479,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 023dd0871cbc3b14c850d3349006d61b, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 023dd0871cbc3b14c850d3349006d61b, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 023dd0871cbc3b14c850d3349006d61b, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 023dd0871cbc3b14c850d3349006d61b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -1620,6 +1654,118 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 563073234}
   m_CullTransparentMesh: 1
+--- !u!1 &573026816
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 573026820}
+  - component: {fileID: 573026819}
+  - component: {fileID: 573026818}
+  - component: {fileID: 573026817}
+  m_Layer: 0
+  m_Name: Dock
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!65 &573026817
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573026816}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &573026818
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573026816}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: c0f42ecfe2766b246a0773c743724036, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &573026819
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573026816}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &573026820
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573026816}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -23, y: -1.3, z: 1}
+  m_LocalScale: {x: 10, y: 1, z: 20}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 33586427}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &629579412
 GameObject:
   m_ObjectHideFlags: 0
@@ -2786,12 +2932,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1078371251}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: -1.8, z: 0}
   m_LocalScale: {x: 10, y: 1, z: 7}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 33586427}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1084633198
 GameObject:
@@ -3190,12 +3336,28 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 3189561962152464628, guid: 2d4d52ca5e59d234eb330cc3c09d968e, type: 3}
     - target: {fileID: 221389454911035316, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _topSlotZ
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 221389454911035316, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _keepAreaX
+      value: -25
+      objectReference: {fileID: 0}
+    - target: {fileID: 221389454911035316, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _keepAreaY
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 221389454911035316, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _keepAreaZ
       value: -8
+      objectReference: {fileID: 0}
+    - target: {fileID: 221389454911035316, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _dockHeight
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 221389454911035316, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _mooveSpeed
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 221389454911035316, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _bounceForce
@@ -3205,6 +3367,10 @@ PrefabInstance:
       propertyPath: _diceManager
       value: 
       objectReference: {fileID: 1956921561}
+    - target: {fileID: 221389454911035316, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _rerollAreaX
+      value: -20
+      objectReference: {fileID: 0}
     - target: {fileID: 221389454911035316, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _rotateSpeed
       value: 1000
@@ -3222,6 +3388,10 @@ PrefabInstance:
       value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 221389454911035316, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _mooveDuration
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 221389454911035316, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _angularDamping
       value: 1
       objectReference: {fileID: 0}
@@ -3234,6 +3404,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2800000, guid: f4b386ddd356a244c815bb5efb0e0a04, type: 3}
     - target: {fileID: 221389454911035316, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _shortHopHeight
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 221389454911035316, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _evenDiceTexture
       value: 
       objectReference: {fileID: 2800000, guid: c283ad72375bc6e46bc23cb53cc90244, type: 3}
@@ -3245,6 +3419,10 @@ PrefabInstance:
       propertyPath: _blazeSealTexture
       value: 
       objectReference: {fileID: 2800000, guid: 18fa3670808060d40b6e33056b4e918a, type: 3}
+    - target: {fileID: 221389454911035316, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _dockSlotSpacingZ
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 221389454911035316, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _frostSealTexture
       value: 
@@ -3326,12 +3504,28 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 3189561962152464628, guid: 2d4d52ca5e59d234eb330cc3c09d968e, type: 3}
     - target: {fileID: 681046262683735812, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _topSlotZ
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 681046262683735812, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _keepAreaX
+      value: -25
+      objectReference: {fileID: 0}
+    - target: {fileID: 681046262683735812, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _keepAreaY
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 681046262683735812, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _keepAreaZ
       value: -8
+      objectReference: {fileID: 0}
+    - target: {fileID: 681046262683735812, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _dockHeight
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 681046262683735812, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _mooveSpeed
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 681046262683735812, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _bounceForce
@@ -3341,6 +3535,10 @@ PrefabInstance:
       propertyPath: _diceManager
       value: 
       objectReference: {fileID: 1956921561}
+    - target: {fileID: 681046262683735812, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _rerollAreaX
+      value: -20
+      objectReference: {fileID: 0}
     - target: {fileID: 681046262683735812, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _rotateSpeed
       value: 1000
@@ -3358,6 +3556,10 @@ PrefabInstance:
       value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 681046262683735812, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _mooveDuration
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 681046262683735812, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _angularDamping
       value: 1
       objectReference: {fileID: 0}
@@ -3370,6 +3572,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2800000, guid: f4b386ddd356a244c815bb5efb0e0a04, type: 3}
     - target: {fileID: 681046262683735812, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _shortHopHeight
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 681046262683735812, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _evenDiceTexture
       value: 
       objectReference: {fileID: 2800000, guid: c283ad72375bc6e46bc23cb53cc90244, type: 3}
@@ -3381,6 +3587,10 @@ PrefabInstance:
       propertyPath: _blazeSealTexture
       value: 
       objectReference: {fileID: 2800000, guid: 18fa3670808060d40b6e33056b4e918a, type: 3}
+    - target: {fileID: 681046262683735812, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _dockSlotSpacingZ
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 681046262683735812, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _frostSealTexture
       value: 
@@ -3570,12 +3780,28 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 3189561962152464628, guid: 2d4d52ca5e59d234eb330cc3c09d968e, type: 3}
     - target: {fileID: 3360124323475507699, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _topSlotZ
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3360124323475507699, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _keepAreaX
+      value: -25
+      objectReference: {fileID: 0}
+    - target: {fileID: 3360124323475507699, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _keepAreaY
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 3360124323475507699, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _keepAreaZ
       value: -8
+      objectReference: {fileID: 0}
+    - target: {fileID: 3360124323475507699, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _dockHeight
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3360124323475507699, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _mooveSpeed
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 3360124323475507699, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _bounceForce
@@ -3585,6 +3811,10 @@ PrefabInstance:
       propertyPath: _diceManager
       value: 
       objectReference: {fileID: 1956921561}
+    - target: {fileID: 3360124323475507699, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _rerollAreaX
+      value: -20
+      objectReference: {fileID: 0}
     - target: {fileID: 3360124323475507699, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _rotateSpeed
       value: 1000
@@ -3602,6 +3832,10 @@ PrefabInstance:
       value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 3360124323475507699, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _mooveDuration
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3360124323475507699, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _angularDamping
       value: 1
       objectReference: {fileID: 0}
@@ -3614,6 +3848,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2800000, guid: f4b386ddd356a244c815bb5efb0e0a04, type: 3}
     - target: {fileID: 3360124323475507699, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _shortHopHeight
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3360124323475507699, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _evenDiceTexture
       value: 
       objectReference: {fileID: 2800000, guid: c283ad72375bc6e46bc23cb53cc90244, type: 3}
@@ -3625,6 +3863,10 @@ PrefabInstance:
       propertyPath: _blazeSealTexture
       value: 
       objectReference: {fileID: 2800000, guid: 18fa3670808060d40b6e33056b4e918a, type: 3}
+    - target: {fileID: 3360124323475507699, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _dockSlotSpacingZ
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 3360124323475507699, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _frostSealTexture
       value: 
@@ -3822,12 +4064,28 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 3189561962152464628, guid: 2d4d52ca5e59d234eb330cc3c09d968e, type: 3}
     - target: {fileID: 6212269068460142068, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _topSlotZ
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6212269068460142068, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _keepAreaX
+      value: -25
+      objectReference: {fileID: 0}
+    - target: {fileID: 6212269068460142068, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _keepAreaY
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6212269068460142068, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _keepAreaZ
       value: -8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6212269068460142068, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _dockHeight
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6212269068460142068, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _mooveSpeed
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 6212269068460142068, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _bounceForce
@@ -3837,6 +4095,10 @@ PrefabInstance:
       propertyPath: _diceManager
       value: 
       objectReference: {fileID: 1956921561}
+    - target: {fileID: 6212269068460142068, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _rerollAreaX
+      value: -20
+      objectReference: {fileID: 0}
     - target: {fileID: 6212269068460142068, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _rotateSpeed
       value: 1000
@@ -3854,6 +4116,10 @@ PrefabInstance:
       value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6212269068460142068, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _mooveDuration
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6212269068460142068, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _angularDamping
       value: 1
       objectReference: {fileID: 0}
@@ -3866,6 +4132,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2800000, guid: f4b386ddd356a244c815bb5efb0e0a04, type: 3}
     - target: {fileID: 6212269068460142068, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _shortHopHeight
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6212269068460142068, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _evenDiceTexture
       value: 
       objectReference: {fileID: 2800000, guid: c283ad72375bc6e46bc23cb53cc90244, type: 3}
@@ -3877,6 +4147,10 @@ PrefabInstance:
       propertyPath: _blazeSealTexture
       value: 
       objectReference: {fileID: 2800000, guid: 18fa3670808060d40b6e33056b4e918a, type: 3}
+    - target: {fileID: 6212269068460142068, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _dockSlotSpacingZ
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 6212269068460142068, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _frostSealTexture
       value: 
@@ -4050,12 +4324,28 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 3189561962152464628, guid: 2d4d52ca5e59d234eb330cc3c09d968e, type: 3}
     - target: {fileID: 7521519732293776094, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _topSlotZ
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7521519732293776094, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _keepAreaX
+      value: -25
+      objectReference: {fileID: 0}
+    - target: {fileID: 7521519732293776094, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _keepAreaY
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 7521519732293776094, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _keepAreaZ
       value: -8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7521519732293776094, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _dockHeight
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7521519732293776094, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _mooveSpeed
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 7521519732293776094, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _bounceForce
@@ -4065,6 +4355,10 @@ PrefabInstance:
       propertyPath: _diceManager
       value: 
       objectReference: {fileID: 1956921561}
+    - target: {fileID: 7521519732293776094, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _rerollAreaX
+      value: -20
+      objectReference: {fileID: 0}
     - target: {fileID: 7521519732293776094, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _rotateSpeed
       value: 1000
@@ -4082,6 +4376,10 @@ PrefabInstance:
       value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 7521519732293776094, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _mooveDuration
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7521519732293776094, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _angularDamping
       value: 1
       objectReference: {fileID: 0}
@@ -4094,6 +4392,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2800000, guid: f4b386ddd356a244c815bb5efb0e0a04, type: 3}
     - target: {fileID: 7521519732293776094, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _shortHopHeight
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7521519732293776094, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _evenDiceTexture
       value: 
       objectReference: {fileID: 2800000, guid: c283ad72375bc6e46bc23cb53cc90244, type: 3}
@@ -4105,6 +4407,10 @@ PrefabInstance:
       propertyPath: _blazeSealTexture
       value: 
       objectReference: {fileID: 2800000, guid: 18fa3670808060d40b6e33056b4e918a, type: 3}
+    - target: {fileID: 7521519732293776094, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
+      propertyPath: _dockSlotSpacingZ
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 7521519732293776094, guid: c8cee610d21b6474ca856445a6a3ac5f, type: 3}
       propertyPath: _frostSealTexture
       value: 
@@ -4990,6 +5296,11 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -1101733005453906574, guid: 023dd0871cbc3b14c850d3349006d61b, type: 3}
+--- !u!4 &1759726422 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 023dd0871cbc3b14c850d3349006d61b, type: 3}
+  m_PrefabInstance: {fileID: 236173532}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1832361386
 GameObject:
   m_ObjectHideFlags: 0
@@ -5260,6 +5571,8 @@ MonoBehaviour:
   _diceSpacing: 2.2
   IsWaitingForThrow: 0
   _initialDiceTypes: 0000000000000000000000000000000000000000i
+  _keepSlots: ffffffffffffffffffffffffffffffffffffffffi
+  _rerollSlots: ffffffffffffffffffffffffffffffffffffffffi
   DiceList: []
   RemainingRerolls: 0
   IsTurnActive: 0
@@ -12537,9 +12850,8 @@ SceneRoots:
   - {fileID: 1870847432}
   - {fileID: 111900097}
   - {fileID: 5542558525747896125}
-  - {fileID: 236173532}
+  - {fileID: 33586427}
   - {fileID: 1324155899}
-  - {fileID: 3354111650913536875}
   - {fileID: 1956921560}
   - {fileID: 641521959}
-  - {fileID: 1078371255}
+  - {fileID: 3354111650913536875}

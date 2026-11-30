@@ -52,7 +52,7 @@ public class DiceTooltipUI : MonoBehaviour
         if (dice == null || _tooltipPanel == null) return;
 
         // タイトル行
-        string typeName = GetDiceTypeName(dice.Type);
+        string typeName = GameMasterData.GetDiceName(dice.Type);
         _titleText.text = $"{typeName} [出目：{dice.Value}]";
 
         // シール一覧を2行で表示
@@ -78,39 +78,8 @@ public class DiceTooltipUI : MonoBehaviour
         SealType seal = dice.GetSealOnFace(faceValue);
         if (seal != SealType.None)
         {
-            return $"{faceValue}:{GetSealName(seal)}";
+            return $"{faceValue}:{GameMasterData.GetSealName(seal)}";
         }
         return $"{faceValue}:[空き]";
-    }
-
-    // シール名取得
-    private string GetSealName(SealType seal)
-    {
-        switch (seal)
-        {
-            case SealType.Blaze:return "ブレイズ";
-            case SealType.Frost:return "フロスト";
-            case SealType.Treasure:return "トレジャー";
-            case SealType.Legion:return "レギオン";
-            case SealType.Maverick:return "マーベリック";
-            case SealType.Gamble:return "ギャンブル";
-            case SealType.Spark:return "スパーク";
-            case SealType.Asymmetry:return "アシンメトリー";
-            case SealType.Symmetry:return "シンメトリー";
-            default:return "";
-        }
-    }
-
-    private string GetDiceTypeName(DiceType type)
-    {
-        switch (type)
-        {
-            case DiceType.Odd:return "奇数ダイス";
-            case DiceType.Even:return "偶数ダイス";
-            case DiceType.HighRoller:return "高目ダイス";
-            case DiceType.Straight:return "連番ダイス";
-            case DiceType.LowRoller:return "低目ダイス";
-            default:return "";
-        }
     }
 }

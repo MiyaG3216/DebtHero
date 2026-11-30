@@ -19,22 +19,25 @@ public class RewardUIManager : MonoBehaviour
     [Header("提示シール")]
     [SerializeField] private List<Button> _sealCardButtons;
     [SerializeField] private List<TextMeshProUGUI> _sealCardText;
+    [SerializeField] private List<Image> _sealCardIcons;
 
     [Header("ダイス選択タブ 5個")]
     [SerializeField] private List<Button> _diceTabButtons;
     [SerializeField] private List<TextMeshProUGUI> _diceTabTexts;
+    [SerializeField] private List<Image> _diceTabIcons;
 
     [Header("ダイス面ボタン 6面")]
     [SerializeField] private List<Button> _faceButtons;
     [SerializeField] private List<TextMeshProUGUI> _faceTexts;
+    [SerializeField] private List<Image> _faceSealIcons;
 
     [Header("パッシブ選択パネル")]
     [SerializeField] private GameObject _passiveSelectPanel;
-    [SerializeField] private Button[] _passiveCardButtons;
-    [SerializeField] private Image[] _passiveCardIcons;
-    [SerializeField] private Image[] _passiveCardFrames;
-    [SerializeField] private TextMeshProUGUI[] _passiveCardTexts;
-    [SerializeField] private TextMeshProUGUI[] _passiveCardDescs;
+    [SerializeField] private List<Button> _passiveCardButtons;
+    [SerializeField] private List<Image> _passiveCardIcons;
+    [SerializeField] private List<Image> _passiveCardFrames;
+    [SerializeField] private List<TextMeshProUGUI> _passiveCardTexts;
+    [SerializeField] private List<TextMeshProUGUI> _passiveCardDescs;
     [SerializeField] private Button _passiveConfirmButton;
 
     private SealType _selectedSeal = SealType.None;
@@ -88,7 +91,7 @@ public class RewardUIManager : MonoBehaviour
         }
 
         // パッシブカードのクリックイベント
-        for (int i = 0; i < _passiveCardButtons.Length; i++)
+        for (int i = 0; i < _passiveCardButtons.Count; i++)
         {
             int index = i;
             _passiveCardButtons[i].onClick.AddListener(() => OnPassiveCardClicked(index));
@@ -175,7 +178,28 @@ public class RewardUIManager : MonoBehaviour
 
                 string isSelected = (_selectedSeal == seal) ? "\n<color=green>【選択中】</color>" : "";
 
-                _sealCardText[i].text = $"<b>{GetSealDisplayName(seal)}</b>\n{GetSealDescription(seal)}{isSelected}";
+                // シール名と説明を取得
+                string sealName = GameMasterData.GetSealName(seal);
+                string sealDesc = GameMasterData.GetSealDescription(seal);
+
+                _sealCardText[i].text = $"<b>{sealName}</b>\n{sealDesc}{isSelected}";
+
+                // シール画像を設定
+                if (_sealCardIcons != null && i < _sealCardIcons.Count && _sealCardIcons[i] != null)
+                {
+                    Sprite icon = (GameDataManager.Instance != null) ?
+                        GameDataManager.Instance.GetSealIcon(seal) : null;
+
+                    if (icon != null)
+                    {
+                        _sealCardIcons[i].sprite = icon;
+                        _sealCardIcons[i].gameObject.SetActive(true);
+                    }
+                    else
+                    {
+                        _sealCardIcons[i].gameObject.SetActive(false);
+                    }
+                }
 
                 _sealCardButtons[i].interactable = remaining > 0;
             }
@@ -191,10 +215,18 @@ public class RewardUIManager : MonoBehaviour
             if (i < diceList.Count)
             {
                 var dice = diceList[i];
+                bool isSelected = (i == _selectedDiceIndex);
 
-                string isCurrent = (i == _selectedDiceIndex) ? "<color=green>▶</color>" : " ";
+                //string isCurrent = (i == _selectedDiceIndex) ? "<color=green>▶</color>" : " ";
+                //_diceTabTexts[i].text = $"{isCurrent}ダイス[{i + 1}]\n({GameMasterData.GetDiceName(dice.Type)})";
+                _diceTabTexts[i].text = $"ダイス {i + 1}";
 
-                _diceTabTexts[i].text = $"{isCurrent}ダイス[{i + 1}]\n({GetDiceTypeName(dice.Type)})";
+                // ダイスアイコンを表示
+                if (_diceTabIcons != null && i < _diceTabIcons.Count && _diceTabIcons[i] != null)
+                    _diceTabIcons[i].sprite = GameDataManager.Instance.GetDiceIcon(dice.Type);
+
+                // 選択中はボタンを黄色に
+                _diceTabButtons[i].image.color = isSelected ? Color.yellow : Color.white;
             }
         }
 
@@ -207,12 +239,27 @@ public class RewardUIManager : MonoBehaviour
 
             SealType sealOnFace = currentDice.GetSealOnFace(faceVal);
 
-            string sealText = (sealOnFace != SealType.None) ? $"<{GetSealDisplayName(sealOnFace)}>" : "[空き]";
+            // 面の数字を表示
+            _faceTexts[i].text = $"{faceVal}";
 
-            _faceTexts[i].text = $"<b>【{faceVal}の面】</b>\n{sealText}";
+            //string sealText = (sealOnFace != SealType.None) ? $"<{GameMasterData.GetSealName(sealOnFace)}>" : "[空き]";
 
+            // 貼られているシールを表示
+            if (_faceSealIcons != null && i < _faceSealIcons.Count && _faceSealIcons[i] != null)
+            {
+                if (sealOnFace != SealType.None)
+                {
+                    _faceSealIcons[i].sprite = GameDataManager.Instance.GetSealIcon(sealOnFace);
+                    _faceSealIcons[i].gameObject.SetActive(true);
+                }
+                else
+                {
+                    _faceSealIcons[i].gameObject.SetActive(false);
+                }
+            }
             // シールが選択されていて、ピック数が残っていれば貼れる
             _faceButtons[i].interactable = (_selectedSeal != SealType.None) && (remaining > 0);
+            _faceButtons[i].image.color = Color.white;
         }
 
         // 『次へ進む』ボタン
@@ -225,18 +272,18 @@ public class RewardUIManager : MonoBehaviour
     private void UpdatePassiveCardsUI()
     {
         // カードボタンの表示を更新
-        for (int i = 0; i < _passiveCardButtons.Length; i++)
+        for (int i = 0; i < _passiveCardButtons.Count; i++)
         {
             if (i < _currentOfferedPassives.Count)
             {
                 PassiveType type = _currentOfferedPassives[i];
                 bool isSelected = (i == _selectedPassiveCardIndex);
 
-                _passiveCardTexts[i].text = PassiveHelper.GetName(type);
-                _passiveCardDescs[i].text = PassiveHelper.GetDescription(type);
+                _passiveCardTexts[i].text = GameMasterData.GetPassiveName(type);
+                _passiveCardDescs[i].text = GameMasterData.GetPassiveDescription(type);
 
                 // アイコン画像を切り替え
-                if (_passiveCardIcons != null && i < _passiveCardIcons.Length && _passiveCardIcons[i] != null)
+                if (_passiveCardIcons != null && i < _passiveCardIcons.Count && _passiveCardIcons[i] != null)
                 {
                     if (GameDataManager.Instance != null)
                     {
@@ -246,7 +293,7 @@ public class RewardUIManager : MonoBehaviour
                 }
 
                 // 選択中のフレームの色を切り替える
-                if (_passiveCardFrames != null && i < _passiveCardFrames.Length && _passiveCardFrames[i] != null)
+                if (_passiveCardFrames != null && i < _passiveCardFrames.Count && _passiveCardFrames[i] != null)
                 {
                     _passiveCardFrames[i].color = isSelected ? Color.yellow : Color.white;
                 }
@@ -361,55 +408,5 @@ public class RewardUIManager : MonoBehaviour
 
         _rewardPanel.SetActive(true);
         UpdateRewardUI();
-    }
-
-    // 日本語表示ヘルパー（シール名）
-    private string GetSealDisplayName(SealType seal)
-    {
-        switch (seal)
-        {
-            case SealType.Blaze: return "ブレイズ";
-            case SealType.Frost: return "フロスト";
-            case SealType.Treasure: return "トレジャー";
-            case SealType.Legion: return "レギオン";
-            case SealType.Maverick: return "マーベリック";
-            case SealType.Gamble: return "ギャンブル";
-            case SealType.Spark: return "スパーク";
-            case SealType.Asymmetry: return "アシンメトリー";
-            case SealType.Symmetry: return "シンメトリー";
-            default: return "なし";
-        }
-    }
-
-    // 日本語表示ヘルパー（シール効果）
-    private string GetSealDescription(SealType seal)
-    {
-        switch (seal)
-        {
-            case SealType.Blaze: return "返済額に倍率\n(1.2 ～ 6.0)倍";
-            case SealType.Frost: return "ボスの特性を無効化\n返済額に倍率\n( 1.1 ～ 1.61 )倍";
-            case SealType.Treasure: return "コインを獲得\n( 1 ～ 10 )C";
-            case SealType.Legion: return "レギオンの数 × 50G 加算";
-            case SealType.Maverick: return "同じダイスにマーベリックのみで返済額を2倍";
-            case SealType.Gamble: return "役に使えば返済額を 2.5 倍、不使用で返済額を半減";
-            case SealType.Spark: return "ゾロ目系役に使用で返済額を加算\n( 100 ～ 700 )G";
-            case SealType.Symmetry: return "1,3,5に貼ると\n返済額に倍率\n( 1.3 ～ 4.1 )倍";
-            case SealType.Asymmetry: return "2,4,6に貼ると\n返済額に倍率\n( 1.3 ～ 4.1 )倍";
-            default: return "";
-        }
-    }
-
-    // 日本語表示ヘルパー（ダイス名）
-    private string GetDiceTypeName(DiceType type)
-    {
-        switch (type)
-        {
-            case DiceType.Odd: return "奇数ダイス";
-            case DiceType.Even: return "偶数ダイス";
-            case DiceType.HighRoller: return "高目ダイス";
-            case DiceType.LowRoller: return "低目ダイス";
-            case DiceType.Straight: return "連番ダイス";
-            default: return "通常ダイス";
-        }
     }
 }

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using System.Collections.Generic;
 using TMPro;
 
 public class ShopUIManager : MonoBehaviour
@@ -29,28 +30,35 @@ public class ShopUIManager : MonoBehaviour
     [SerializeField] private Button _leaveShopButton;       // 店を出るボタン
 
     [Header("商品（ダイス）")]
-    [SerializeField] private Button _buyOddDiceButton;          // 奇数ダイス
-    [SerializeField] private TextMeshProUGUI _oddDiceText;
     [SerializeField] private Button _buyEvenDiceButton;         // 偶数ダイス
     [SerializeField] private TextMeshProUGUI _evenDiceText;
-    [SerializeField] private Button _buyStraightDiceButton;     // 連番ダイス
-    [SerializeField] private TextMeshProUGUI _straightDiceText;
+    [SerializeField] private Image _evenDiceIcon;
     [SerializeField] private Button _buyHighRollerDiceButton;   // 高目ダイス
     [SerializeField] private TextMeshProUGUI _highrollerDiceText;
+    [SerializeField] private Image _hirollerDiceIcon;
     [SerializeField] private Button _buyLowRollerDiceButton;    // 低目ダイス
     [SerializeField] private TextMeshProUGUI _lowRollerDiceText;
+    [SerializeField] private Image _lowrollerDiceIcon;
+    [SerializeField] private Button _buyOddDiceButton;          // 奇数ダイス
+    [SerializeField] private TextMeshProUGUI _oddDiceText;
+    [SerializeField] private Image _oddDiceIcon;
+    [SerializeField] private Button _buyStraightDiceButton;     // 連番ダイス
+    [SerializeField] private TextMeshProUGUI _straightDiceText;
+    [SerializeField] private Image _straightDiceIcon;
 
     [Header("商品（シールパック）")]
-    [SerializeField] private Button[] _packButtons;             // シールパック
-    [SerializeField] private TextMeshProUGUI[] _packTexts;      // パック説明
+    [SerializeField] private List<Button> _packButtons;             // シールパック
+    [SerializeField] private List<TextMeshProUGUI> _packTexts;      // パック説明
 
     [Header("ダイスカスタマイズパネル")]
     [SerializeField] private GameObject _customizeModalPanel;   // ダイスカスタマイズパネル
     [SerializeField] private TextMeshProUGUI _modalTitleText;
-    [SerializeField] private Button[] _diceTabButtons;          // ダイス切り替えタブ
-    [SerializeField] private TextMeshProUGUI[] _diceTabTexts;   // タブテキスト
-    [SerializeField] private Button[] _faceButtons;             // ダイス面
-    [SerializeField] private TextMeshProUGUI[] _faceTexts;      // ダイス面テキスト
+    [SerializeField] private List<Button> _diceTabButtons;          // ダイス切り替えタブ
+    [SerializeField] private List<TextMeshProUGUI> _diceTabTexts;   // タブテキスト
+    [SerializeField] private List<Image> _modalDiceTabIcons;        // ダイスイメージ
+    [SerializeField] private List<Button> _faceButtons;             // ダイス面
+    [SerializeField] private List<TextMeshProUGUI> _faceTexts;      // ダイス面テキスト
+    [SerializeField] private List<Image> _modalFaceSealIcons;       // シール画像
     [SerializeField] private Button _confirmButton;             // 決定ボタン
     [SerializeField] private TextMeshProUGUI _confirmButtonText;// 決定ボタンテキスト
     [SerializeField] private Button _cancelModalButton;         // 戻るボタン
@@ -77,21 +85,21 @@ public class ShopUIManager : MonoBehaviour
         _buyLowRollerDiceButton.onClick.AddListener(() => OpenModalForDice(DiceType.LowRoller));
 
         // シール購入イベント
-        for (int i = 0; i < _packButtons.Length; i++)
+        for (int i = 0; i < _packButtons.Count; i++)
         {
             int index = i;
             _packButtons[i].onClick.AddListener(() => StartPackPurchase(index));
         }
 
         // ダイスタブ選択
-        for (int i = 0; i < _diceTabButtons.Length; i++)
+        for (int i = 0; i < _diceTabButtons.Count; i++)
         {
             int index = i;
             _diceTabButtons[i].onClick.AddListener(() => OnDiceTabSelected(index));
         }
 
         // 面選択
-        for (int i = 0; i < _faceButtons.Length; i++)
+        for (int i = 0; i < _faceButtons.Count; i++)
         {
             int faceVal = i + 1;
             _faceButtons[i].onClick.AddListener(() => OnFaceSelected(faceVal));
@@ -109,7 +117,7 @@ public class ShopUIManager : MonoBehaviour
     public void OpenShopUI(string hint, int visitCount)
     {
         // 訪問回数に応じて背景を変更
-        if (_shopBackgroundImage != null) _shopBackgroundImage.sprite = (visitCount == 1) ? _shopBg1 : _shopBg2;
+        if (_shopBackgroundImage != null) _shopBackgroundImage.sprite = (visitCount == 0) ? _shopBg1 : _shopBg2;
 
         _shopPanel.SetActive(true);
         if (_customizeModalPanel != null) _customizeModalPanel.SetActive(false);
@@ -128,14 +136,14 @@ public class ShopUIManager : MonoBehaviour
         if (_shopManager != null)
         {
             // 価格テキストの更新
-            UpdateDiceButtonDisplay(_buyOddDiceButton, _oddDiceText, DiceType.Odd, coins);
-            UpdateDiceButtonDisplay(_buyEvenDiceButton, _evenDiceText, DiceType.Even, coins);
-            UpdateDiceButtonDisplay(_buyStraightDiceButton, _straightDiceText, DiceType.Straight, coins);
-            UpdateDiceButtonDisplay(_buyHighRollerDiceButton, _highrollerDiceText, DiceType.HighRoller, coins);
-            UpdateDiceButtonDisplay(_buyLowRollerDiceButton, _lowRollerDiceText, DiceType.LowRoller, coins);
+            UpdateDiceButtonDisplay(_buyEvenDiceButton, _evenDiceText, _evenDiceIcon, DiceType.Even, coins);
+            UpdateDiceButtonDisplay(_buyHighRollerDiceButton, _highrollerDiceText, _hirollerDiceIcon, DiceType.HighRoller, coins);
+            UpdateDiceButtonDisplay(_buyLowRollerDiceButton, _lowRollerDiceText, _lowrollerDiceIcon, DiceType.LowRoller, coins);
+            UpdateDiceButtonDisplay(_buyOddDiceButton, _oddDiceText, _oddDiceIcon, DiceType.Odd, coins);
+            UpdateDiceButtonDisplay(_buyStraightDiceButton, _straightDiceText, _straightDiceIcon, DiceType.Straight, coins);
 
             // シールパック購入ボタン
-            for (int i = 0; i < _packButtons.Length; i++)
+            for (int i = 0; i < _packButtons.Count; i++)
             {
                 if (i < _shopManager.SealPacks.Count)
                 {
@@ -155,14 +163,25 @@ public class ShopUIManager : MonoBehaviour
 
     }
 
-    private void UpdateDiceButtonDisplay(Button btn, TextMeshProUGUI txt, DiceType type, int coins)
+    private void UpdateDiceButtonDisplay(Button btn, TextMeshProUGUI txt, Image iconImg, DiceType type, int coins)
     {
         int price = _shopManager.GetDicePrice(type);
-        string desc = _shopManager.GetDiceDescription(type);
+        string name = GameMasterData.GetDiceName(type);
+        string desc = GameMasterData.GetDiceDescription(type);
 
-        txt.text = $"{GetDiceTypeName(type)}( {price} C)\n{desc}";
-
+        txt.text = $"{name}( {price} C)\n{desc}";
         btn.interactable = (coins >= price);
+
+        // 商品画像を表示
+        if (iconImg != null && GameDataManager.Instance != null)
+        {
+            Sprite icon = GameDataManager.Instance.GetDiceIcon(type);
+            if (icon != null)
+            {
+                iconImg.sprite = icon;
+                iconImg.gameObject.SetActive(true);
+            }
+        }
     }
 
     // ダイス購入時開く
@@ -173,7 +192,7 @@ public class ShopUIManager : MonoBehaviour
         _selectedDiceIndex = 0;
         _selectedFaceValue = -1;
 
-        _modalTitleText.text = $"<<color=red>{GetDiceTypeName(diceType)}</color>>をどのダイスと置き替えますか？";
+        _modalTitleText.text = $"<<color=red>{GameMasterData.GetDiceName(diceType)}</color>>をどのダイスと置き替えますか？";
         _confirmButtonText.text = "決定";
         _confirmButton.gameObject.SetActive(true);
         _cancelModalButton.interactable = true;
@@ -203,7 +222,7 @@ public class ShopUIManager : MonoBehaviour
         SealType currentSeal = _currentPack.Seals[_packSealStepIndex];
         int stepNumber = _packSealStepIndex + 1;
 
-        _modalTitleText.text = $"[{stepNumber}/3枚目]【{GetSealName(currentSeal)}】を貼る面を選ぼう。";
+        _modalTitleText.text = $"[{stepNumber}/3枚目]【{GameMasterData.GetSealName(currentSeal)}】を貼る面を選ぼう。";
         _confirmButtonText.text = (stepNumber < 3) ? "貼る" : "完了";
 
         // 1枚目貼る前のみ戻る可能
@@ -239,35 +258,56 @@ public class ShopUIManager : MonoBehaviour
         if (diceList == null) return;
 
         // ダイスタブの更新
-        for (int i = 0; i < _diceTabButtons.Length; i++)
+        for (int i = 0; i < _diceTabButtons.Count; i++)
         {
             if (i < diceList.Count)
             {
                 var dice = diceList[i];
-                string isCurrent = (i == _selectedDiceIndex) ? "▶" : "";
-                string typeName = GetDiceTypeName(dice.Type);
+                bool isSelected = (i == _selectedDiceIndex);
+                //string isCurrent = (i == _selectedDiceIndex) ? "▶" : "";
+                //string typeName = GameMasterData.GetDiceName(dice.Type);
+                _diceTabTexts[i].text = $"ダイス {i + 1}";
 
-                _diceTabTexts[i].text = $"{isCurrent} ダイス {i + 1}\n[{typeName}]";
+                if (_modalDiceTabIcons != null && i < _modalDiceTabIcons.Count && _modalDiceTabIcons[i] != null)
+                    _modalDiceTabIcons[i].sprite = GameDataManager.Instance.GetDiceIcon(dice.Type);
+
+                // 選択中のタブを黄色に
+                _diceTabButtons[i].image.color = isSelected ? Color.yellow : Color.white;
             }
         }
 
         // 6面の表示
         var currentDice = diceList[_selectedDiceIndex];
-        for (int i = 0; i < _faceButtons.Length; i++)
+        for (int i = 0; i < _faceButtons.Count; i++)
         {
             int faceVal = i + 1;
             SealType seal = currentDice.GetSealOnFace(faceVal);
+            bool isFaceSelected = (_currentMode == ShopModalMode.ApplyPackSeal && _selectedFaceValue == faceVal);
 
-            string sealText = (seal != SealType.None) ? $"<size=30><{GetSealName(seal)}></size>" : "[空き]";
-
+            //string sealText = (seal != SealType.None) ? $"<size=30><{GameMasterData.GetSealName(seal)}></size>" : "[空き]";
             // シールモードで選択中の面をハイライト
-            string selectedMark = (_currentMode == ShopModalMode.ApplyPackSeal && _selectedFaceValue == faceVal) ?
-                "\n<color=yellow>【選択中】</color>" : "";
+            //string selectedMark = (_currentMode == ShopModalMode.ApplyPackSeal && _selectedFaceValue == faceVal) ?"\n<color=yellow>【選択中】</color>" : "";
 
-            _faceTexts[i].text = $"{faceVal}\n{sealText}{selectedMark}";
+            _faceTexts[i].text = $"{faceVal}";
 
-            // ダイス購入時は面クリック不可、シール購入時はクリック可
+            // シール画像を表示
+            if (_modalFaceSealIcons != null && i < _modalFaceSealIcons.Count && _modalFaceSealIcons[i] != null)
+            {
+                if (seal != SealType.None)
+                {
+                    _modalFaceSealIcons[i].sprite = GameDataManager.Instance.GetSealIcon(seal);
+                    _modalFaceSealIcons[i].gameObject.SetActive(true);
+                }
+                else
+                {
+                    _modalFaceSealIcons[i].gameObject.SetActive(false);
+                }
+            }
+
+
+            // ダイス購入時は面クリック不可、シール購入時はクリック可、選択時は黄色に
             _faceButtons[i].interactable = (_currentMode == ShopModalMode.ApplyPackSeal);
+            _faceButtons[i].image.color = isFaceSelected ? Color.yellow : Color.white;
         }
 
         // 決定ボタンの活性化
@@ -348,36 +388,6 @@ public class ShopUIManager : MonoBehaviour
         {
             GameDataManager.Instance.CurrentStageIndex++;
             SceneManager.LoadScene("Scene_Map");
-        }
-    }
-
-    private string GetSealName(SealType seal)
-    {
-        switch (seal)
-        {
-            case SealType.Blaze: return "炎シール";
-            case SealType.Frost: return "氷シール";
-            case SealType.Treasure: return "金箔シール";
-            case SealType.Legion: return "鉄シール";
-            case SealType.Maverick: return "孤高シール";
-            case SealType.Gamble: return "博打シール";
-            case SealType.Spark: return "雷シール";
-            case SealType.Asymmetry: return "奇数シール";
-            case SealType.Symmetry: return "偶数シール";
-            default: return "";
-        }
-    }
-
-    private string GetDiceTypeName(DiceType diceType)
-    {
-        switch (diceType)
-        {
-            case DiceType.Odd: return "奇数ダイス";
-            case DiceType.Even: return "偶数ダイス";
-            case DiceType.Straight: return "連番ダイス";
-            case DiceType.HighRoller: return "高目ダイス";
-            case DiceType.LowRoller: return "低目ダイス";
-            default: return "通常ダイス";
         }
     }
 }

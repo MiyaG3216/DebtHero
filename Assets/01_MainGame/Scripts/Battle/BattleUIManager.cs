@@ -37,8 +37,7 @@ public class BattleUIManager : MonoBehaviour
     [SerializeField] private Slider _quotaSlider;               // 返済メーター(スライダー)
     [SerializeField] private TextMeshProUGUI _quotaText;        // 目標スコア
     [SerializeField] private TextMeshProUGUI _turnsText;        // 残りターン
-    [SerializeField] private PassiveSlotUI[] _passiveSlots = new PassiveSlotUI[2];  // 所持パッシブ表示アイコン
-    //[SerializeField] private TextMeshProUGUI _passiveDisplayText;
+    [SerializeField] private List<PassiveSlotUI> _passiveSlots = new List<PassiveSlotUI>();  // 所持パッシブ表示アイコン
 
     [Header("画面下部")]
     [SerializeField] private Button _rerollButton;              // リロールボタン
@@ -71,7 +70,7 @@ public class BattleUIManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _cheatGuideText;
     [SerializeField] private Button _cancelCheatButton;
     [SerializeField] private GameObject _cheatFaceSelectGroup;
-    [SerializeField] private Button[] _cheatFaceButtons;
+    [SerializeField] private List<Button> _cheatFaceButtons;
 
     [Header("リザルト画面")]
     [SerializeField] private GameObject _battleResultPanel;                 // リザルトパネル
@@ -155,7 +154,7 @@ public class BattleUIManager : MonoBehaviour
         }
 
         // 目押しの出目選択ボタン
-        for (int i = 0; i < _cheatFaceButtons.Length; i++)
+        for (int i = 0; i < _cheatFaceButtons.Count; i++)
         {
             int faceVal = i + 1;
             _cheatFaceButtons[i].onClick.AddListener(() => OnCheatFaceSelected(faceVal));
@@ -508,7 +507,7 @@ public class BattleUIManager : MonoBehaviour
         {
             bool hasTrait = trait != BossTraitType.None;
             _bossTraitText.gameObject.SetActive(hasTrait);
-            _bossTraitText.text = $"<color=red>【特性】\n{GetTraitName(trait)}</color>";
+            _bossTraitText.text = $"<color=red>【特性】\n{GameMasterData.GetBossTraitName(trait)}</color>";
         }
 
         // 立ち絵切り替え
@@ -526,7 +525,7 @@ public class BattleUIManager : MonoBehaviour
     {
         var passives = (GameDataManager.Instance != null) ? GameDataManager.Instance.AcquiredPassive : null;
 
-        for (int i = 0; i < _passiveSlots.Length; i++)
+        for (int i = 0; i < _passiveSlots.Count; i++)
         {
             var slot = _passiveSlots[i];
             if (slot == null || slot.RootObject == null) continue;
@@ -702,18 +701,5 @@ public class BattleUIManager : MonoBehaviour
         if (stageIndex == 8) return 6;
 
         return 0;
-    }
-
-    private string GetTraitName(BossTraitType trait)
-    {
-        switch (trait)
-        {
-            case BossTraitType.Fee75Percent: return "みかじめ料\n(返済額 75％)";
-            case BossTraitType.DisableEven: return "偶数半減\n(2,4,6を含むと返済額 50%)";
-            case BossTraitType.DisableOdd: return "奇数半減\n(1,3,5を含むと返済額 50%)";
-            case BossTraitType.DisableHighHand: return "強役半減\n(FH・St・FDでの返済額 50%)";
-            case BossTraitType.HalfPair: return "ペア軽減\n(St以外での返済額 65％)";
-            default: return "";
-        }
     }
 }

@@ -94,13 +94,34 @@ MonoBehaviour:
   PlayerDiceList: []
   CurrentStageIndex: 0
   AcquiredPassive: 
+  _iconDiceCup: {fileID: 21300000, guid: e283b3e922a60c54b902141569fb9837, type: 3}
   _iconGoldCard: {fileID: 21300000, guid: 98b5348b8b86e8848acec69d3553814d, type: 3}
-  _iconVipCard: {fileID: 21300000, guid: 2c87fbf467c5dee478d2f99e6f3cc59c, type: 3}
   _iconMagicianSet: {fileID: 21300000, guid: 412e834811b3ff949bc5c0d3f5924d07, type: 3}
+  _iconMetalDetector: {fileID: 21300000, guid: d00eb6c7e711f5242b88ce1eb6a83920, type: 3}
   _iconPlatinumBank: {fileID: 21300000, guid: 960b61d6abf1ad94091f85c98a909a7b, type: 3}
   _iconShowdownMedal: {fileID: 21300000, guid: 30ce6548d5680e346b81f467041d4690, type: 3}
-  _iconDIceCup: {fileID: 21300000, guid: e283b3e922a60c54b902141569fb9837, type: 3}
-  _iconMetalDetector: {fileID: 21300000, guid: d00eb6c7e711f5242b88ce1eb6a83920, type: 3}
+  _iconVipCard: {fileID: 21300000, guid: 2c87fbf467c5dee478d2f99e6f3cc59c, type: 3}
+  _sealIconAsymmetry: {fileID: 21300000, guid: 925a5cafe0a443d4f93aabbe34c5db77, type: 3}
+  _sealIconBlaze: {fileID: 21300000, guid: 18fa3670808060d40b6e33056b4e918a, type: 3}
+  _sealIconFrost: {fileID: 21300000, guid: 70ff104cf36799d49b9369b31645f226, type: 3}
+  _sealIconGamble: {fileID: 21300000, guid: 37e68e5d40cea52459f5187789870199, type: 3}
+  _sealIconLegion: {fileID: 21300000, guid: 88769915484fe7b40a1e3ed9aa8b3707, type: 3}
+  _sealIconMaverick: {fileID: 21300000, guid: 6dab26cfd8c6cb449b10d82b4a76ff75, type: 3}
+  _sealIconSpark: {fileID: 21300000, guid: e0accc3b00f30c94c8d4896d78ac86c1, type: 3}
+  _sealIconSymmetry: {fileID: 21300000, guid: cbbc2280efbebbb4e809a7b3d2f5b46e, type: 3}
+  _sealIconTreasure: {fileID: 21300000, guid: 6999ef808c47cef4aa8ef989737f9d6a, type: 3}
+  _normalDiceTexture: {fileID: 2800000, guid: cbfbfbc281f60ed4a9435111d84fc041, type: 3}
+  _oddDiceTexture: {fileID: 2800000, guid: f4b386ddd356a244c815bb5efb0e0a04, type: 3}
+  _evenDiceTexture: {fileID: 2800000, guid: c283ad72375bc6e46bc23cb53cc90244, type: 3}
+  _hirollerDiceTexture: {fileID: 2800000, guid: 9b9a73466688d264d8d66b1b3aeb991f, type: 3}
+  _lowrollerDiceTexture: {fileID: 2800000, guid: 049774eb7d3c9614183e41e1f8b197ec, type: 3}
+  _straightDiceTexture: {fileID: 2800000, guid: 7798c279f71fec9488e90f2e99c539f8, type: 3}
+  _diceIconEven: {fileID: 21300000, guid: e2369a2485665694ca8fb97a806a4ce8, type: 3}
+  _diceIconHiroller: {fileID: 21300000, guid: 418efc42974d7244d8d51e03aa7fcd5a, type: 3}
+  _diceIconLowroller: {fileID: 21300000, guid: e3ba9229608eb2145b1a519a40974ce5, type: 3}
+  _diceIconNomal: {fileID: 21300000, guid: de76a13c850473045a660f5756025044, type: 3}
+  _diceIconOdd: {fileID: 21300000, guid: f567705d89d4781488cfae029d5c5305, type: 3}
+  _diceIconStraight: {fileID: 21300000, guid: d9fce58c99bea094283a536f647a1314, type: 3}
   CurrentFinalBossTrait: 0
   HasSetupInitialSeals: 0
 --- !u!114 &6051770760387687092
@@ -234,7 +255,7 @@ MonoBehaviour:
     Timing: 1
     TargetStageIndex: 4
     EnemyPortrait: {fileID: 21300000, guid: 09be71677621ed143b8228cef22f05ba, type: 3}
-    BackgroundImage: {fileID: 21300000, guid: 1fb106a02d81e6446b236831e539ac24, type: 3}
+    BackgroundImage: {fileID: 21300000, guid: 0369b379c35a88748ad846103826e9b4, type: 3}
     Lines:
     - SpeakerName: "\u30A8\u30EA\u30FC\u30C8"
       Message: "\u30A8\u30EA\u30FC\u30C8\u30BB\u30EA\u30D5"
@@ -246,7 +267,7 @@ MonoBehaviour:
     Timing: 2
     TargetStageIndex: 4
     EnemyPortrait: {fileID: 21300000, guid: 09be71677621ed143b8228cef22f05ba, type: 3}
-    BackgroundImage: {fileID: 21300000, guid: 1fb106a02d81e6446b236831e539ac24, type: 3}
+    BackgroundImage: {fileID: 21300000, guid: 0369b379c35a88748ad846103826e9b4, type: 3}
     Lines:
     - SpeakerName: "\u30A8\u30EA\u30FC\u30C8"
       Message: "\u30A8\u30EA\u30FC\u30C8\u30BB\u30EA\u30D5"
@@ -258,7 +279,7 @@ MonoBehaviour:
     Timing: 1
     TargetStageIndex: 5
     EnemyPortrait: {fileID: 21300000, guid: 5202e55bccd243c4f80bc0a981d6ad3b, type: 3}
-    BackgroundImage: {fileID: 21300000, guid: 1fb106a02d81e6446b236831e539ac24, type: 3}
+    BackgroundImage: {fileID: 21300000, guid: 0369b379c35a88748ad846103826e9b4, type: 3}
     Lines:
     - SpeakerName: "\u30B5\u30A4\u30DC\u30FC\u30B0"
       Message: "\u30B5\u30A4\u30DC\u30FC\u30B0\u30BB\u30EA\u30D5"
@@ -270,7 +291,7 @@ MonoBehaviour:
     Timing: 2
     TargetStageIndex: 5
     EnemyPortrait: {fileID: 21300000, guid: 5202e55bccd243c4f80bc0a981d6ad3b, type: 3}
-    BackgroundImage: {fileID: 21300000, guid: 1fb106a02d81e6446b236831e539ac24, type: 3}
+    BackgroundImage: {fileID: 21300000, guid: 0369b379c35a88748ad846103826e9b4, type: 3}
     Lines:
     - SpeakerName: "\u30B5\u30A4\u30DC\u30FC\u30B0"
       Message: "\u30B5\u30A4\u30DC\u30FC\u30B0\u30BB\u30EA\u30D5"
@@ -282,7 +303,7 @@ MonoBehaviour:
     Timing: 1
     TargetStageIndex: 6
     EnemyPortrait: {fileID: 21300000, guid: 421d080ad1873434aa3123b8ccdf84c9, type: 3}
-    BackgroundImage: {fileID: 21300000, guid: 1fb106a02d81e6446b236831e539ac24, type: 3}
+    BackgroundImage: {fileID: 21300000, guid: 0369b379c35a88748ad846103826e9b4, type: 3}
     Lines:
     - SpeakerName: "\u30BD\u30C3\u30AD\u30F3"
       Message: "\u30BD\u30C3\u30AD\u30F3\u30BB\u30EA\u30D5"
@@ -294,7 +315,7 @@ MonoBehaviour:
     Timing: 2
     TargetStageIndex: 6
     EnemyPortrait: {fileID: 21300000, guid: 421d080ad1873434aa3123b8ccdf84c9, type: 3}
-    BackgroundImage: {fileID: 21300000, guid: 1fb106a02d81e6446b236831e539ac24, type: 3}
+    BackgroundImage: {fileID: 21300000, guid: 0369b379c35a88748ad846103826e9b4, type: 3}
     Lines:
     - SpeakerName: "\u30BD\u30C3\u30AD\u30F3"
       Message: "\u30BD\u30C3\u30AD\u30F3\u30BB\u30EA\u30D5"
@@ -306,7 +327,7 @@ MonoBehaviour:
     Timing: 1
     TargetStageIndex: 8
     EnemyPortrait: {fileID: 21300000, guid: 39a9983cdd3fb984d82db78f545fd544, type: 3}
-    BackgroundImage: {fileID: 21300000, guid: 1fb106a02d81e6446b236831e539ac24, type: 3}
+    BackgroundImage: {fileID: 21300000, guid: 57a8d4207c656314da8ce9691b86da52, type: 3}
     Lines:
     - SpeakerName: "\u30DC\u30B9"
       Message: "\u30DC\u30B9\u30BB\u30EA\u30D5"
@@ -318,7 +339,7 @@ MonoBehaviour:
     Timing: 3
     TargetStageIndex: 8
     EnemyPortrait: {fileID: 21300000, guid: 39a9983cdd3fb984d82db78f545fd544, type: 3}
-    BackgroundImage: {fileID: 21300000, guid: 1fb106a02d81e6446b236831e539ac24, type: 3}
+    BackgroundImage: {fileID: 21300000, guid: 57a8d4207c656314da8ce9691b86da52, type: 3}
     Lines:
     - SpeakerName: "\u30DC\u30B9"
       Message: "\u30DC\u30B9\u30BB\u30EA\u30D5"
