@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.Collections;
+using UnityEngine.Video;
+using Unity.VisualScripting;
 
 public enum DiceZoneState
 {
@@ -25,10 +27,11 @@ public class DiceView3D : MonoBehaviour
     [SerializeField] private Mesh _meshOE;
 
     [Header("物理誘導パラメータ")]
-    [SerializeField] private float _maxTorqueStrength = 30f;   // 目的面への最大誘導力
+    [SerializeField] private float _maxTorqueStrength = 30f;// 目的面への最大誘導力
     [SerializeField] private float _angularDamping = 1f;    // 回転の減速
-    [SerializeField] private float _bounceForce = 10f;
-    [SerializeField] private float _diceRepelForce = 15f;  // ダイス同士の反発力
+    [SerializeField] private float _bounceForce = 2.0f;
+    [SerializeField] private float _diceRepelForce = 5.0f;  // ダイス同士の反発力
+    [SerializeField] private float _extraGravity = 25f;     // 下向きの追加重力
 
     [Header("シール表示用パラメータ")]
     [SerializeField] private Material _sealBaseMaterial;
@@ -65,6 +68,7 @@ public class DiceView3D : MonoBehaviour
     private MeshRenderer[] _sealFaceRenderers = new MeshRenderer[6];    // 各面のシール表示用Quad
     private Coroutine _jiggleCroutine;  // 空中でジャラジャラする動き
     private Coroutine _moveCoroutine;
+    private Coroutine _cupShakeCoroutine;
 
     // 各出目がダイスのローカル座標でどの方向を向いているか
     private static readonly Vector3[] _localFaceDirections = new Vector3[6]
@@ -87,11 +91,17 @@ public class DiceView3D : MonoBehaviour
         new Vector3 (0,180,180)     // 6
     };
 
+    // ===== プロパティ =====
+    public Rigidbody Rb => _rb;
+
     // ===== Unityメッセージ =====
     private void Awake()
     {
         if (_rb == null) _rb = GetComponent<Rigidbody>();
-        _rb.maxAngularVelocity = 40f;   // 高速回転を許可
+        _rb.maxAngularVelocity = 50f;   // 高速回転を許可
+
+        // トンネリング防止のため高精度の衝突判定モード
+        _rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
         // Rendererコンポーネントを取得
         if (_diceRenderer == null) _diceRenderer = GetComponentInChildren<Renderer>();
@@ -129,6 +139,10 @@ public class DiceView3D : MonoBehaviour
 
     private void FixedUpdate()
     {
+        // 転がっている最中は下向きの重力を追加し、素早く着地させる
+        if (IsRolling && !_rb.isKinematic)
+            _rb.AddForce(Vector3.down * _extraGravity, ForceMode.Acceleration);
+
         if (!_isGuiding) return;
 
         // 毎フレーム現在のダイスの向きから目標角度をリアルタイム計算
@@ -185,9 +199,9 @@ public class DiceView3D : MonoBehaviour
                 {
                     _bounceCount++;
 
-                    // 最初の2回は跳ねさせる
-                    Vector3 bounce = Vector3.up * (_bounceForce / _bounceCount);
-                    _rb.AddForce(bounce, ForceMode.Impulse);
+                    float currentDownwardSpeed = Mathf.Abs(_rb.linearVelocity.y);
+                    float actualBounce = Mathf.Min(currentDownwardSpeed * 0.4f, _bounceForce / _bounceCount);
+                    _rb.AddForce(Vector3.up * actualBounce, ForceMode.Impulse);
 
                     // バウンド音を再生
                     if (SoundManager.Instance != null)
@@ -294,7 +308,7 @@ public class DiceView3D : MonoBehaviour
             currentPos.y += parabolicArc * hopHeight;
 
             transform.position = currentPos;
-            transform.rotation = Quaternion.Slerp(startRot, targetRot,smoothT);
+            transform.rotation = Quaternion.Slerp(startRot, targetRot, smoothT);
             yield return null;
         }
 
@@ -307,6 +321,86 @@ public class DiceView3D : MonoBehaviour
         _moveCoroutine = null;
     }
 
+    // カップにランダム回転で投入
+    public void DropIntoCup(Vector3 cupRestPos, int diceOder)
+    {
+        StopAllCoroutines();
+        IsRolling = true;
+        _isGuiding = false;
+        IsKept = false;
+        _currentZone = DiceZoneState.Tray;
+
+        StartCoroutine(DropIntoCupRoutine(cupRestPos, diceOder));
+    }
+
+    private IEnumerator DropIntoCupRoutine(Vector3 cupRestPos, int diceOder)
+    {
+        if (_boxCollider != null) _boxCollider.enabled = true;
+        _rb.isKinematic = false;
+
+        // ダイスごとに時間差をつけて落とす
+        yield return new WaitForSeconds(diceOder * 0.15f);
+
+        // カップの真上の位置
+        float spawnHeight = 5.0f + (diceOder * 1.5f);
+        Vector3 spawnPos = cupRestPos +
+            new Vector3(Random.Range(-0.3f, 0.3f), spawnHeight, Random.Range(-0.3f, 0.3f));
+        transform.position = spawnPos;
+
+        // ランダムな姿勢
+        transform.rotation = Random.rotation;
+
+        _rb.linearVelocity = Vector3.down * 12f;
+        _rb.angularVelocity = Random.insideUnitSphere * 25f;
+    }
+
+    // 投げるボタンが押されたらダイスロール
+    public void ThrowDice(int targetValue)
+    {
+        if (_jiggleCroutine != null)
+        {
+            StopCoroutine(_jiggleCroutine);
+            _jiggleCroutine = null;
+        }
+
+        _targetValue = targetValue;
+        StartCoroutine(RollRoutine());
+    }
+
+    // 投げるボタンが押されたとき
+    public void ThrowFromCup(int targetValue, Vector3 cupPosition)
+    {
+        StopAllCoroutines();
+
+        _targetValue = targetValue;
+        _isGuiding = false;
+        _bounceCount = 0;
+
+        _rb.isKinematic = false;
+        if (_boxCollider != null) _boxCollider.enabled = true;
+
+        // 初速を加えてトレイへ投げ込む
+        Vector3 tossForce = new Vector3(
+            Random.Range(-50f, -40f),
+            Random.Range(-2.5f, -1.0f),
+            Random.Range(-2.0f, 2.0f)
+            );
+
+        // ランダムな回転
+        Vector3 tossTorque = new Vector3(
+            Random.Range(-40f, 40f),
+            Random.Range(-40f, 40f),
+            Random.Range(-40f, 40f)
+            );
+
+
+        _rb.linearVelocity = tossForce;
+        //_rb.angularVelocity = tossTorque;
+
+        StartCoroutine(RollRoutine());
+    }
+
+
     public void Roll(int targetValue, Vector3 spawnPosition)
     {
         StopAllCoroutines();
@@ -318,15 +412,6 @@ public class DiceView3D : MonoBehaviour
     {
         IsRolling = true;
         _guideWeight = 0f;
-        _bounceCount = 0;
-        _rb.isKinematic = false;
-
-        // ランダムな力と回転を加えて投げる
-        Vector3 throwForce = new Vector3(Random.Range(-1f, 1f), Random.Range(-5f, -3f), Random.Range(-1f, 1f));
-        Vector3 throwTorque = new Vector3(Random.Range(-40f, 40f), Random.Range(-40f, 40f), Random.Range(-40f, 40f));
-
-        _rb.AddForce(throwForce, ForceMode.Impulse);
-        _rb.AddTorque(throwTorque, ForceMode.Impulse);
 
         // 自由落下時間
         yield return new WaitForSeconds(0.1f);
@@ -347,6 +432,9 @@ public class DiceView3D : MonoBehaviour
         while (timer < 2.5f)
         {
             timer += Time.deltaTime;
+            if (timer > 0.7f &&
+                _rb.linearVelocity.sqrMagnitude < 0.05f &&
+                _rb.angularVelocity.sqrMagnitude < 0.1f) break;
             yield return null;
         }
 
@@ -614,17 +702,5 @@ public class DiceView3D : MonoBehaviour
         }
     }
 
-    // 投げるボタンが押されたらダイスロール
-    public void ThrowDice(int targetValue)
-    {
-        if (_jiggleCroutine != null)
-        {
-            StopCoroutine(_jiggleCroutine);
-            _jiggleCroutine = null;
-        }
-
-        _targetValue = targetValue;
-        StartCoroutine(RollRoutine());
-    }
 }
 
