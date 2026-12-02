@@ -1,6 +1,8 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using UnityEditor.ShaderKeywordFilter;
+
 
 
 #if UNITY_EDITOR
@@ -14,6 +16,7 @@ public class DiceManager : MonoBehaviour
     [Header("参照")]
     [SerializeField] private BattleManager _battleManager;
     [SerializeField] private CheatingManager _cheatingManager;
+    [SerializeField] private DiceCupView _diceCup;
 
     [Header("3Dダイスの表示オブジェクト")]
     [SerializeField] private List<DiceView3D> _diceViews = new List<DiceView3D>();
@@ -21,7 +24,7 @@ public class DiceManager : MonoBehaviour
     [Header("設定")]
     [SerializeField] private int _maxRerollCount = 2;   // 最大リロール可能回数
     [SerializeField] private float _spawnHight = 9f;    // ダイスの待機する高さ
-    [SerializeField] private float _diceSpacing = 2.2f; // ダイス同士の間隔
+    //[SerializeField] private float _diceSpacing = 2.2f; // ダイス同士の間隔
 
     [Header("状態")]
     public bool IsWaitingForThrow = false;      // 投げるボタンフラグ
@@ -95,7 +98,11 @@ public class DiceManager : MonoBehaviour
 
         UpdateAllDiceVisuals();
 
-        // 全ダイスをリセットして振る
+        Vector3 cupRestPos = (_diceCup != null) ? _diceCup.RestPosition : new Vector3(8f, 0.5f, 0f);
+
+        List<DiceView3D> rollDices = new List<DiceView3D>();
+
+        // ダイスをカップに投入
         for (int i = 0; i < DiceList.Count; i++)
         {
             DiceList[i].Reset();
@@ -103,17 +110,16 @@ public class DiceManager : MonoBehaviour
 
             if (i < _diceViews.Count && _diceViews[i] != null)
             {
-                float zOffset = (i % 2 == 0) ? 0.8f : -0.8f;
-                Vector3 spawnPos = new Vector3((i - 2) * _diceSpacing, _spawnHight, zOffset);
-                _diceViews[i].PrepareRoll(spawnPos);
+                _diceViews[i].DropIntoCup(cupRestPos, i);
+                rollDices.Add(_diceViews[i]);
             }
         }
 
+        // 投入後持ち上げて振る
+        if (_diceCup != null) _diceCup.AnimeteLiftAndShake();
+
         // ジャラジャラ音を再生
-        if (SoundManager.Instance != null)
-        {
-            SoundManager.Instance.StartDiceShake();
-        }
+        if (SoundManager.Instance != null) SoundManager.Instance.StartDiceShake();
     }
 
     // リロール（キープされていないダイスだけ振り直す）
@@ -237,26 +243,31 @@ public class DiceManager : MonoBehaviour
         RemainingRerolls--;
         IsWaitingForThrow = true;
 
+        Vector3 cupRestPos = (_diceCup != null) ? _diceCup.RestPosition : new Vector3(8f, 0.5f, 0f);
+
+        List<DiceView3D> rollDices = new List<DiceView3D>();
+        int dropOrder = 0;
+
+        // キープされていないダイスだけカップに入れる
         for (int i = 0; i < DiceList.Count; i++)
         {
             if (!DiceList[i].IsKept)
             {
                 DiceList[i].Roll();
-
                 if (i < _diceViews.Count && _diceViews[i] != null)
                 {
-                    float zOffset = (i % 2 == 0) ? 0.8f : -0.8f;
-                    Vector3 spawnPos = new Vector3((i - 2) * _diceSpacing, _spawnHight, zOffset);
-                    _diceViews[i].PrepareRoll(spawnPos);
+                    _diceViews[i].DropIntoCup(cupRestPos, dropOrder);
+                    rollDices.Add(_diceViews[i]);
+                    dropOrder++;
                 }
             }
         }
 
+        // カップを持ち上げて振る
+        if (_diceCup != null) _diceCup.AnimeteLiftAndShake();
+
         // ジャラジャラ音を再生
-        if (SoundManager.Instance != null)
-        {
-            SoundManager.Instance.StartDiceShake();
-        }
+        if (SoundManager.Instance != null) SoundManager.Instance.StartDiceShake();
     }
 
     public void ThrowDice()
@@ -264,15 +275,18 @@ public class DiceManager : MonoBehaviour
         if (!IsWaitingForThrow) return;
         IsWaitingForThrow = false;
 
-        for (int i = 0; i < DiceList.Count; i++)
+        // ダイスを投下してカップを定位置に戻す
+        if (_diceCup != null)
         {
-            if (!DiceList[i].IsKept)
+            _diceCup.ThrowAndReturn(() =>
             {
-                if (i < _diceViews.Count && _diceViews[i] != null)
+                for (int i = 0; i < DiceList.Count; i++)
                 {
-                    _diceViews[i].ThrowDice(DiceList[i].Value);
+                    if (!DiceList[i].IsKept && i < _diceViews.Count && _diceViews[i] != null)
+                        _diceViews[i].ThrowFromCup(DiceList[i].Value, _diceCup.transform.position);
                 }
-            }
+
+            });
         }
 
         // ジャラジャラ音停止 + 投げる音を再生
