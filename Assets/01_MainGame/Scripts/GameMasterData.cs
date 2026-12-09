@@ -28,15 +28,15 @@ public static class GameMasterData
     {
         switch (type)
         {
-            case SealType.Blaze: return "返済額に倍率\n(1.2 ～ 6.0)倍";
-            case SealType.Frost: return "ボスの特性を無効化\n返済額に倍率\n( 1.1 ～ 1.61 )倍";
-            case SealType.Treasure: return "コインを獲得\n( 1 ～ 10 )C";
-            case SealType.Legion: return "レギオンの数 × 50G 加算";
-            case SealType.Maverick: return "同じダイスにマーベリックのみで返済額を2倍";
-            case SealType.Gamble: return "役に使えば返済額を 2.5 倍、不使用で返済額を半減";
-            case SealType.Spark: return "ゾロ目系役に使用で返済額を加算\n( 100 ～ 700 )G";
-            case SealType.Symmetry: return "1,3,5に貼ると\n返済額に倍率\n( 1.3 ～ 4.1 )倍";
-            case SealType.Asymmetry: return "2,4,6に貼ると\n返済額に倍率\n( 1.3 ～ 4.1 )倍";
+            case SealType.Asymmetry: return "1,3,5の面に貼ると\n倍率 1.3 倍";
+            case SealType.Blaze: return "倍率 1.2 倍";
+            case SealType.Frost: return "ボスの特性を無効\n倍率 1.1 倍";
+            case SealType.Gamble: return "役完成で倍率 1.4 倍\nブタで倍率 0.5 倍";
+            case SealType.Legion: return "レギオンの数 × 50 スコアアップ";
+            case SealType.Maverick: return "同じダイスに他にシールがなければ\n倍率 5.0 倍";
+            case SealType.Spark: return "100 スコアアップ\n倍率 1.1 倍";
+            case SealType.Symmetry: return "2,4,6の面に貼ると\n倍率 1.3 倍";
+            case SealType.Treasure: return "2 コイン獲得\n倍率 1.1 倍";
             default: return "";
         }
     }

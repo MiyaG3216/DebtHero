@@ -2,6 +2,7 @@ using UnityEngine;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 
 public enum SealType
 {
@@ -20,17 +21,19 @@ public enum SealType
 public static class SealCalculator
 {
     // ===== フィールド =====
-    // 重ね掛けボーナス定義
-    private const float BlazeMultiplier = 1.2f;
-    private const float FrostMultiplier = 1.1f;
-    private const float MarvericMultiplier = 2.0f;
-    private const float SymmetryMultipliers = 1.3f;
-    private const float AsymmetryMultipliers = 1.3f;
-    private const float GambleSuccessMultiplier = 2.5f;
-    private const float GambleBurstMultiplier = 0.5f;
-    private const int TreasureCoins = 1;
+    // シールの倍率＆加算額
     private const int LegionAddScore = 50;
     private const int SparkAddScores = 100;
+    private const int TreasureCoins = 2;
+    private const float AsymmetryMultipliers = 1.3f;
+    private const float BlazeMultiplier = 1.2f;
+    private const float FrostMultiplier = 1.1f;
+    private const float GambleSuccessMultiplier = 1.4f;
+    private const float GambleBurstMultiplier = 0.5f;
+    private const float MarvericMultiplier = 5.0f;
+    private const float SymmetryMultipliers = 1.3f;
+    private const float SparkMultiplier = 1.1f;
+    private const float TreasureMultiplier = 1.1f;
 
 
     // シール効果を反映した最終スコアと獲得コインを計算するクラス
@@ -120,31 +123,27 @@ public static class SealCalculator
                     if (d.Value % 2 == 0) mul = SymmetryMultipliers;
                     break;
                 case SealType.Gamble:
-                    mul = (isUsed && handResult.HandType != HandType.NoHand) ?
-                        GambleSuccessMultiplier : GambleBurstMultiplier;
+                    bool isHandFormed = (handResult.HandType != HandType.NoHand);
+                    mul = isHandFormed ? GambleSuccessMultiplier : GambleBurstMultiplier;
                     break;
                 case SealType.Spark:
-                    if (isUsed &&
-                        handResult.HandType != HandType.NoHand &&
-                        handResult.HandType != HandType.Straight)
-                        add = SparkAddScores;
+                    mul = SparkMultiplier;
+                    add = SparkAddScores;
                     break;
                 case SealType.Legion:
                     add = legionAddAmount;
                     break;
                 case SealType.Treasure:
+                    mul = TreasureMultiplier;
                     runningEarnedCoins += TreasureCoins;
                     break;
                 case SealType.Maverick:
-                    bool isPure = true;
-                    int count = 0;
+                    int totalSealOnDice = 0;
                     for (int f = 1; f <= 6; f++)
                     {
-                        SealType s = d.GetSealOnFace(f);
-                        if (s == SealType.Maverick) count++;
-                        else if (s != SealType.None) isPure = false;
+                        if (d.GetSealOnFace(f) != SealType.None) totalSealOnDice++;
                     }
-                    if (isPure && count > 0) mul = MarvericMultiplier;
+                    if (totalSealOnDice == 1) mul = MarvericMultiplier;
                     break;
             }
 
