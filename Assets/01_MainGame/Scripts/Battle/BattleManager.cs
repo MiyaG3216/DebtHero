@@ -1,4 +1,6 @@
 using UnityEngine;
+using System.Collections.Generic;
+using UnityEditor;
 
 public class BattleManager : MonoBehaviour
 {
@@ -14,15 +16,18 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private BossTraitType _currentBossTrait = BossTraitType.None;  // 現在の敵の特性
 
     [Header("モニター用")]
-    public int CurrentScore = 0;           // 現在の合計スコア
-    public int RemainingTurns = 0;         // 残りターン数
-    public bool IsBattleActive = false;    // バトル中かどうか
+    public int CurrentScore = 0;        // 現在の合計スコア
+    public int RemainingTurns = 0;      // 残りターン数
+    public bool IsBattleActive = false; // バトル中かどうか
+
+    private int _stageStartCoins = 0;   // ステージ開始時の状態保存用
 
     private ScoreBreakdown _lastBreakdown;  // 最後に提出された内訳
 
     // ===== プロパティ =====
     public int TargetQuota => _targetQuota;
     public int MaxTurn => _maxTurn;
+    public int StageStartCoins => _stageStartCoins;
 
     // ===== Unityメッセージ =====
     private void Start()
@@ -37,7 +42,7 @@ public class BattleManager : MonoBehaviour
                 if (!isFinalBoss)
                 {
                     // ミッションの生成
-                    if(MissionManager.Instance != null)
+                    if (MissionManager.Instance != null)
                     {
                         MissionManager.Instance.GenerateMissions(stage.MaxTurns);
                     }
@@ -50,7 +55,7 @@ public class BattleManager : MonoBehaviour
                     RemainingTurns = _maxTurn;
 
                     // UIの更新
-                    if(_battleUIManager != null)
+                    if (_battleUIManager != null)
                     {
                         _battleUIManager.OpenMissionPanel(() => { StartBattle(stage.TargetQuota, stage.MaxTurns, stage.BossTrait, stage.StageName); });
                         return;
@@ -74,6 +79,9 @@ public class BattleManager : MonoBehaviour
         RemainingTurns = _maxTurn;
         IsBattleActive = true;
 
+        // ステージ開始時の所持コインを記録
+        if (GameDataManager.Instance != null) _stageStartCoins = GameDataManager.Instance.Coins;
+
         if (_cheatingManager != null) _cheatingManager.ResetCheating();
 
         PlayStageBattleBGM();
@@ -95,60 +103,49 @@ public class BattleManager : MonoBehaviour
         // 役に応じてSEを再生
         PlayHandSE(handResult.HandType);
 
-        // 役に応じた画面揺れ
-        if (CameraShake.Instance != null)
-        {
-            switch (handResult.HandType)
-            {
-                case HandType.ThreeDice:
-                case HandType.FourDice:
-                    CameraShake.Instance.Shake(0.1f, 0.15f);
-                    break;
-
-                case HandType.FullHouse:
-                case HandType.Straight:
-                    CameraShake.Instance.Shake(0.3f, 0.35f);
-                    break;
-
-                case HandType.FiveDice:
-                    CameraShake.Instance.Shake(0.55f, 0.55f);
-                    break;
-            }
-        }
-
+        // ミッションの進捗チェック
         if (MissionManager.Instance != null) MissionManager.Instance.OnHandSubmitted(handResult, _diceManager.DiceList);
 
-        // シール効果計算
-        var calcResult = SealCalculator.Calculate(handResult, _diceManager.DiceList, RemainingTurns);
+        // 1. スコアの計算
+        var calc = SealCalculator.Calculate(handResult, _diceManager.DiceList, RemainingTurns);
 
-        // ボス特性によるスコア補正
-        int finalScore = BossManager.Instance.ApplyBossTrait(
+        // 2. ボスの倍率取得
+        bool willApplyBossTrait = BossManager.Instance.WillBossTraitApply(_currentBossTrait, handResult);
+        bool isTraitBlocked = willApplyBossTrait && calc.DisableBossPassive;
+
+        float bossMultiplier = BossManager.Instance.GetBossTraitMultplier(
             _currentBossTrait,
             handResult,
-            calcResult.FinalScore,
-            calcResult.DisableBossPassive);
+            calc.DisableBossPassive);
 
-        // 全内訳データを合成
+        // 3. ボス倍率を乗算して最終スコアを確定
+        float totalMultiplier = calc.TotalMultiplier * bossMultiplier;
+        int totalBaseScore = calc.HandBaseScore + calc.SealAddScore + calc.UnusedDiceScore;
+        int finalScore = Mathf.RoundToInt(totalBaseScore * totalMultiplier);
+
         _lastBreakdown = new ScoreBreakdown
         {
             HandName = handResult.HandName,
-            HandBaseScore = calcResult.HandBaseScore,
-            UnusedDiceScore = calcResult.UnusedDiceScore,
-            SealAddScore = calcResult.SealAddScore,
-            TotalBaseScore = calcResult.TotalBaseScore,
-            Multiplier = calcResult.TotalMultiplier,
-            BossTraitText = GetBossModifierText(_currentBossTrait, handResult, calcResult.DisableBossPassive),
+            HandType = handResult.HandType,
+            HandBaseScore = calc.HandBaseScore,
+            UnusedDiceScore = calc.UnusedDiceScore,
+            SealAddScore = calc.SealAddScore,
+            Multiplier = totalMultiplier,
+            BossMultiplier = bossMultiplier,
+            PassiveMultiplier = calc.PassiveMultiplier,
+            TriggeredPassives = calc.TriggeredPassives,
+            BossTraitText = GetBossModifierText(_currentBossTrait, handResult, calc.DisableBossPassive),
             FinalScore = finalScore,
-            EarnedCoins = calcResult.EarnedCoins
+            EarnedCoins = calc.EarnedCoins,
+            IsBossTraitBlocked = isTraitBlocked,
+            SortedDiceSteps = calc.SortedSteps
         };
 
-        // UIに詳細パネルを表示させる
         if (_battleUIManager != null)
         {
             _battleUIManager.ShowScoreDetailPanel(_lastBreakdown);
-
-            // トレジャーシールでコイン獲得している場合、コイン獲得音
-            if (_lastBreakdown.EarnedCoins > 0 && SoundManager.Instance != null) SoundManager.Instance.PlaySE(SeType.CoinGet);
+            if (_lastBreakdown.EarnedCoins > 0 && SoundManager.Instance != null)
+                SoundManager.Instance.PlaySE(SeType.CoinGet);
         }
     }
 
@@ -326,19 +323,42 @@ public class BattleManager : MonoBehaviour
         return "";
     }
 
-    public void StartFirstStageBattle()
+    // リトライ時コイン消費処理
+    public bool TryConsumeRetryCoins()
     {
+        if (_stageStartCoins < 1) return false;
+
+        // 1コイン消費
+        _stageStartCoins -= 1;
         if (GameDataManager.Instance != null)
+            GameDataManager.Instance.Coins = _stageStartCoins;
+
+        return true;
+    }
+
+    ////////////////////
+    /// デバッグ
+    ////////////////////
+    public void DebugInstantWin()
+    {
+        if (!IsBattleActive) return;
+        IsBattleActive = false;
+        bool isFinalBoss = GameDataManager.Instance != null &&
+                           GameDataManager.Instance.CurrentStageIndex == GameDataManager.Instance.StageRoute.Count - 1;
+        int baseCoins = 0;
+        int missionBonus = 0;
+        int passiveCoins = 0;
+        if (!isFinalBoss)
         {
-            StageData stage = GameDataManager.Instance.GetCurrentStageData();
-
-            if (stage != null)
-            {
-                StartBattle(stage.TargetQuota, stage.MaxTurns, stage.BossTrait, stage.StageName);
-
-                return;
-            }
+            baseCoins = 5;
+            if (MissionManager.Instance != null)
+                missionBonus = MissionManager.Instance.GetTotalBonusCoins();
+            if (GameDataManager.Instance != null && GameDataManager.Instance.HasPassive(PassiveType.MetalDerector))
+                passiveCoins = 3;
+            if (GameDataManager.Instance != null)
+                GameDataManager.Instance.Coins += (baseCoins + missionBonus + passiveCoins);
         }
-        StartBattle(300, 3, BossTraitType.None, "取り立て屋");
+        if (_battleUIManager != null)
+            _battleUIManager.ShowBattleResultPanel(true, baseCoins, missionBonus, passiveCoins, isFinalBoss);
     }
 }

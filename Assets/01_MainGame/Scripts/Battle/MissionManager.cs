@@ -197,4 +197,13 @@ public class MissionManager : MonoBehaviour
         if (IsNumberMissionCleared) total += NumberMissionReward;
         return total;
     }
+
+    // ミッションの進捗をリセット
+    public void ResetMissionProgress()
+    {
+        IsTurnMissionCleared = false;
+        IsHandMissionCleared = false;
+        IsNumberMissionCleared=false;
+        CurrentNumberCount = 0;
+    }
 }

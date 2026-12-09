@@ -255,8 +255,11 @@ public class DiceView3D : MonoBehaviour
 
         if (_moveCoroutine != null) StopCoroutine(_moveCoroutine);
 
-        _rb.linearVelocity = Vector3.zero;
-        _rb.angularVelocity = Vector3.zero;
+        if (!_rb.isKinematic)
+        {
+            _rb.linearVelocity = Vector3.zero;
+            _rb.angularVelocity = Vector3.zero;
+        }
         _rb.isKinematic = true;
 
         // X座標

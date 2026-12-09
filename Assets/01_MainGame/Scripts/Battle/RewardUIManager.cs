@@ -86,9 +86,7 @@ public class RewardUIManager : MonoBehaviour
 
         // 「次へ」ボタン
         if (_nextStageButton != null)
-        {
             _nextStageButton.onClick.AddListener(OnNextStageClicked);
-        }
 
         // パッシブカードのクリックイベント
         for (int i = 0; i < _passiveCardButtons.Count; i++)
@@ -99,11 +97,14 @@ public class RewardUIManager : MonoBehaviour
 
         // パッシブパネルの次へボタン
         if (_passiveConfirmButton != null)
-        {
             _passiveConfirmButton.onClick.AddListener(OnPassiveConfirmClicked);
-        }
 
         if (_passiveSelectPanel != null) _passiveSelectPanel.SetActive(false);
+
+        ////////////////////
+        /// デバッグ
+        ////////////////////
+        if (_sealSkipButton != null) _sealSkipButton.onClick.AddListener(OnSealSkipCliced);
     }
 
     // ===== メソッド =====
@@ -409,4 +410,26 @@ public class RewardUIManager : MonoBehaviour
         _rewardPanel.SetActive(true);
         UpdateRewardUI();
     }
+
+    ////////////////////
+    /// デバッグ
+    ////////////////////
+
+    [Header("デバッグ用")]
+    [SerializeField] private Button _sealSkipButton;
+
+    // シール貼り付けをスキップ
+    private void OnSealSkipCliced()
+    {
+        if (_rewardManager != null)
+        {
+            while (_rewardManager.RemainingPicks > 0)
+            {
+                _rewardManager.ApplySealToDice(SealType.None, 0, 1);
+                break;
+            }
+        }
+        OnNextStageClicked();
+    }
+
 }
