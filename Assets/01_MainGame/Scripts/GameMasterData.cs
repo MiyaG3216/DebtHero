@@ -110,16 +110,18 @@ public static class GameMasterData
     {
         switch (type)
         {
+            case BossTraitType.ScoreMinus50:
+                return "マッスルボディ";
             case BossTraitType.Fee75Percent:
-                return "みかじめ料";
+                return "巧みな話術";
             case BossTraitType.DisableEven:
-                return "偶数半減";
+                return "昼の支配者";
             case BossTraitType.DisableOdd:
-                return "奇数半減";
+                return "夜の支配者";
             case BossTraitType.DisableHighHand:
-                return "強役半減";
+                return "鋭い眼光";
             case BossTraitType.HalfPair:
-                return "ペア軽減";
+                return "タイマン上等";
             default:
                 return "なし";
         }
@@ -130,16 +132,18 @@ public static class GameMasterData
     {
         switch (type)
         {
+            case BossTraitType.ScoreMinus50:
+                return "スコア -50 G";
             case BossTraitType.Fee75Percent:
-                return "返済額 75%";
+                return "倍率 × 0.75 倍";
             case BossTraitType.DisableEven:
-                return "役に偶数が含まれると返済額 50%";
+                return "役に偶数を含むと倍率 × 0.5 倍";
             case BossTraitType.DisableOdd:
-                return "役に奇数が含まれると返済額 50%";
+                return "役に奇数を含むと倍率 × 0.5 倍";
             case BossTraitType.DisableHighHand:
-                return "フルハウス、ストレート、ファイブダイスでの返済額 50%";
+                return "フルハウス・ストレート・ファイブダイスで倍率 × 0.5 倍";
             case BossTraitType.HalfPair:
-                return "ストレート以外での返済額 65%";
+                return "ペア系の役で倍率 × 0.65 倍";
             default:
                 return "なし";
         }
@@ -150,16 +154,16 @@ public static class GameMasterData
         switch (type)
         {
             case BossTraitType.DisableEven:
-                return "本社のボスは【偶数】が含まれる役を【半減】らしい...";
+                return "本社のボスは『昼の支配者』と呼ばれていて、【偶数】が含まれる役を【半減】させるらしい...";
 
             case BossTraitType.DisableOdd:
-                return "本社のボスは【奇数】が含まれる役を【半減】らしい...";
+                return "本社のボスは『夜の支配者』と呼ばれていて、【奇数】が含まれる役を【半減】させるらしい...";
 
             case BossTraitType.DisableHighHand:
-                return "本社のボスは【大技】を【半減】してくるらしい...";
+                return "本社のボスはその『鋭い眼光』で大技を繰り出そうとする者の気力を【半減】してくるらしい...";
 
             case BossTraitType.HalfPair:
-                return "本社のボスは【ペア系】の役を【65%】に押さえこんでしまうそうだ...";
+                return "本社のボスは『タイマン上等』の精神で【ペア系】の役を弱体化させるらしい...";
 
             default:
                 return "ボスに関する情報はまだない...";

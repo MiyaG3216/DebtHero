@@ -104,7 +104,7 @@ public class GameDataManager : MonoBehaviour
         // Shop 1
         new StageData { StageName = "カジノショップ", Type = StageType.Shop },
         // Stage 3 (中ボス)     
-        new StageData { StageName = "用心棒【中ボス】", Type = StageType.Battle, TargetQuota = 1000, MaxTurns = 4, BossTrait = BossTraitType.Fee75Percent },
+        new StageData { StageName = "用心棒【中ボス】", Type = StageType.Battle, TargetQuota = 1000, MaxTurns = 4, BossTrait = BossTraitType.ScoreMinus50 },
         // Stage 4
         new StageData { StageName = "エリート取り立て屋", Type = StageType.Battle, TargetQuota = 2500, MaxTurns = 4, BossTrait = BossTraitType.None },
         // Stage 5
