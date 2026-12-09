@@ -23,8 +23,6 @@ public class DiceManager : MonoBehaviour
 
     [Header("設定")]
     [SerializeField] private int _maxRerollCount = 2;   // 最大リロール可能回数
-    [SerializeField] private float _spawnHight = 9f;    // ダイスの待機する高さ
-    //[SerializeField] private float _diceSpacing = 2.2f; // ダイス同士の間隔
 
     [Header("状態")]
     public bool IsWaitingForThrow = false;      // 投げるボタンフラグ
@@ -94,7 +92,7 @@ public class DiceManager : MonoBehaviour
         int maxRerolls = (GameDataManager.Instance != null && GameDataManager.Instance.HasPassive(PassiveType.DiceCup)) ? 4 : _maxRerollCount;
         RemainingRerolls = maxRerolls;
         IsTurnActive = true;
-        IsWaitingForThrow = true;
+        IsWaitingForThrow = false;
 
         UpdateAllDiceVisuals();
 
@@ -116,7 +114,7 @@ public class DiceManager : MonoBehaviour
         }
 
         // 投入後持ち上げて振る
-        if (_diceCup != null) _diceCup.AnimeteLiftAndShake();
+        if (_diceCup != null) _diceCup.AnimeteLiftAndShake(()=>IsWaitingForThrow = true);
 
         // ジャラジャラ音を再生
         if (SoundManager.Instance != null) SoundManager.Instance.StartDiceShake();
@@ -241,7 +239,7 @@ public class DiceManager : MonoBehaviour
         if (!IsTurnActive || RemainingRerolls <= 0 || IsWaitingForThrow) return;
 
         RemainingRerolls--;
-        IsWaitingForThrow = true;
+        IsWaitingForThrow = false;
 
         Vector3 cupRestPos = (_diceCup != null) ? _diceCup.RestPosition : new Vector3(8f, 0.5f, 0f);
 
@@ -264,7 +262,7 @@ public class DiceManager : MonoBehaviour
         }
 
         // カップを持ち上げて振る
-        if (_diceCup != null) _diceCup.AnimeteLiftAndShake();
+        if (_diceCup != null) _diceCup.AnimeteLiftAndShake(() => IsWaitingForThrow = true);
 
         // ジャラジャラ音を再生
         if (SoundManager.Instance != null) SoundManager.Instance.StartDiceShake();

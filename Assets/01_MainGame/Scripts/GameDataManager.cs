@@ -83,6 +83,14 @@ public class GameDataManager : MonoBehaviour
     [SerializeField] private Sprite _diceIconOdd;
     [SerializeField] private Sprite _diceIconStraight;
 
+    [Header("ダイス各面画像")]
+    [SerializeField] private Sprite[] _evenDiceFaces = new Sprite[6];
+    [SerializeField] private Sprite[] _hirollerDiceFaces = new Sprite[6];
+    [SerializeField] private Sprite[] _lowrollerDiceFaces = new Sprite[6];
+    [SerializeField] private Sprite[] _nomalDiceFaces = new Sprite[6];
+    [SerializeField] private Sprite[] _oddDiceFaces = new Sprite[6];
+    [SerializeField] private Sprite[] _straightDiceFaces = new Sprite[6];
+
     public BossTraitType CurrentFinalBossTrait = BossTraitType.None;
 
     public bool HasSetupInitialSeals = false;  // 初期シール貼り終えたかフラグ
@@ -173,12 +181,12 @@ public class GameDataManager : MonoBehaviour
                 var slot = _debugDiceSlots[i];
                 var dice = new Dice(slot.Type);
 
-                if(slot.Face1 != SealType.None)dice.AttachSeal(1,slot.Face1);
-                if(slot.Face2 != SealType.None)dice.AttachSeal(2,slot.Face2);
-                if(slot.Face3 != SealType.None)dice.AttachSeal(3,slot.Face3);
-                if(slot.Face4 != SealType.None)dice.AttachSeal(4,slot.Face4);
-                if(slot.Face5 != SealType.None)dice.AttachSeal(5,slot.Face5);
-                if(slot.Face6 != SealType.None)dice.AttachSeal(6,slot.Face6);
+                if (slot.Face1 != SealType.None) dice.AttachSeal(1, slot.Face1);
+                if (slot.Face2 != SealType.None) dice.AttachSeal(2, slot.Face2);
+                if (slot.Face3 != SealType.None) dice.AttachSeal(3, slot.Face3);
+                if (slot.Face4 != SealType.None) dice.AttachSeal(4, slot.Face4);
+                if (slot.Face5 != SealType.None) dice.AttachSeal(5, slot.Face5);
+                if (slot.Face6 != SealType.None) dice.AttachSeal(6, slot.Face6);
 
                 PlayerDiceList.Add(dice);
             }
@@ -272,5 +280,33 @@ public class GameDataManager : MonoBehaviour
             case DiceType.Straight: return _diceIconStraight;
             default: return _diceIconNomal;
         }
+    }
+
+    // 各ダイス各面の画像を取得（スコア詳細で使用）
+    public Sprite GetDiceFaceSprite(DiceType type, int faceVal)
+    {
+        int index = Mathf.Clamp(faceVal - 1, 0, 5);
+        Sprite[] targetArray = null;
+
+        switch (type)
+        {
+            case DiceType.Even: targetArray = _oddDiceFaces; break;
+            case DiceType.HighRoller: targetArray = _hirollerDiceFaces; break;
+            case DiceType.LowRoller: targetArray = _lowrollerDiceFaces; break;
+            case DiceType.Odd: targetArray = _oddDiceFaces; break;
+            case DiceType.Straight: targetArray = _straightDiceFaces; break;
+            case DiceType.Nomal:
+            default:
+                targetArray = _nomalDiceFaces; break;
+        }
+
+        if (targetArray != null &&
+            index < targetArray.Length &&
+            targetArray[index] != null)
+        {
+            return targetArray[index];
+        }
+
+        return null;
     }
 }

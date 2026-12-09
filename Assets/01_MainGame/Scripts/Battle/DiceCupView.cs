@@ -119,22 +119,22 @@ public class DiceCupView : MonoBehaviour
 
     // ===== メソッド =====
     // ダイスを投入し、持ち上げて振る
-    public void AnimeteLiftAndShake()
+    public void AnimeteLiftAndShake(Action onShakeStarted = null)
     {
         if (_currentActionCoroutine != null) StopCoroutine(_currentActionCoroutine);
-        _currentActionCoroutine = StartCoroutine(LiftAndShakeRoutine());
+        _currentActionCoroutine = StartCoroutine(LiftAndShakeRoutine(onShakeStarted));
     }
 
-    public void RegisterDicesAndShake(List<DiceView3D> dices)
-    {
-        _containedDices = new List<DiceView3D>(dices);
-        _isTrappingDices = true;
+    //public void RegisterDicesAndShake(List<DiceView3D> dices)
+    //{
+    //    _containedDices = new List<DiceView3D>(dices);
+    //    _isTrappingDices = true;
 
-        if (_currentActionCoroutine != null) StopCoroutine(_currentActionCoroutine);
-        _currentActionCoroutine = StartCoroutine(LiftAndShakeRoutine());
-    }
+    //    if (_currentActionCoroutine != null) StopCoroutine(_currentActionCoroutine);
+    //    _currentActionCoroutine = StartCoroutine(LiftAndShakeRoutine());
+    //}
 
-    private IEnumerator LiftAndShakeRoutine()
+    private IEnumerator LiftAndShakeRoutine(Action onShakeStarted)
     {
         // ダイス投入中は待機
         yield return new WaitForSeconds(1.0f);
@@ -154,6 +154,9 @@ public class DiceCupView : MonoBehaviour
             _rb.MovePosition(Vector3.Lerp(startPos, _shakePosition, t));
             yield return new WaitForFixedUpdate();
         }
+
+        // カップの持ち上げ完了を通知
+        onShakeStarted?.Invoke();
 
         Vector3 normalizedAxis = _shakeAxis.normalized;
         normalizedAxis.y = 0f;

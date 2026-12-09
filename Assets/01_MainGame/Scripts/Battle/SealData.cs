@@ -1,6 +1,7 @@
 using UnityEngine;
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 public enum SealType
 {
@@ -20,12 +21,17 @@ public static class SealCalculator
 {
     // ===== フィールド =====
     // 重ね掛けボーナス定義
-    private static readonly float[] BlazeMultipliers = { 1.0f, 1.2f, 2.4f, 3.6f, 4.8f, 6.0f };
-    private static readonly float[] FrostMultipliers = { 1.0f, 1.1f, 1.21f, 1.34f, 1.47f, 1.61f };
-    private static readonly float[] AsymmetryMultipliers = { 1.0f, 1.3f, 1.8f, 2.5f, 3.2f, 4.1f };
-    private static readonly float[] SymmetryMultipliers = { 1.0f, 1.3f, 1.8f, 2.5f, 3.2f, 4.1f };
-    private static readonly int[] TreasureCoins = { 0, 1, 3, 5, 7, 10 };
-    private static readonly int[] SparkAddScores = { 0, 100, 220, 360, 520, 700 };
+    private const float BlazeMultiplier = 1.2f;
+    private const float FrostMultiplier = 1.1f;
+    private const float MarvericMultiplier = 2.0f;
+    private const float SymmetryMultipliers = 1.3f;
+    private const float AsymmetryMultipliers = 1.3f;
+    private const float GambleSuccessMultiplier = 2.5f;
+    private const float GambleBurstMultiplier = 0.5f;
+    private const int TreasureCoins = 1;
+    private const int LegionAddScore = 50;
+    private const int SparkAddScores = 100;
+
 
     // シール効果を反映した最終スコアと獲得コインを計算するクラス
     public class CalculationResult
@@ -34,11 +40,15 @@ public static class SealCalculator
         public int UnusedDiceScore = 0;         // 役に使わなかった目の合計
         public int SealAddScore = 0;            // シールによる基礎点加算
         public int TotalBaseScore = 0;          // 基礎点の小計
+        public float SealMultiplier = 1.0f;
+        public float HandMultiplier = 1.0f;
+        public float PassiveMultiplier = 1.0f;
         public float TotalMultiplier = 1.0f;    // シール倍率総計
         public int FinalScore = 0;              // 最終スコア
         public int EarnedCoins = 0;             // 獲得コイン
         public bool DisableBossPassive = false; // フロストシール判定
-        public bool IsSoloTriggers = false;     // マーベリックシール判定
+        public List<PassiveType> TriggeredPassives = new List<PassiveType>();
+        public List<DiceScoreStep> SortedSteps = new List<DiceScoreStep>();
     }
 
     // ===== メソッド =====
@@ -48,250 +58,261 @@ public static class SealCalculator
 
         if (handResult == null || diceList == null) return result;
 
-        // 中ボス戦後は基礎スコアが2倍
+        // 1. ゴールドカードを持っていれば役スコア2倍
         int handScore = handResult.BaseScore;
         if (GameDataManager.Instance != null && GameDataManager.Instance.HasPassive(PassiveType.GoldCard))
         {
-            // ゴールドカードを持っていれば役スコア2倍
             handScore *= 2;
         }
         result.HandBaseScore = handScore;
 
-        // 今回の5つの出目に貼られていたシールを取得
-        var sealCounts = new Dictionary<SealType, int>();
-        foreach (SealType type in Enum.GetValues(typeof(SealType)))
-        {
-            sealCounts[type] = 0;
-        }
+        // 2. 余りダイスの計算
+        result.UnusedDiceScore = (handResult.UnusedDice != null) ? handResult.UnusedDice.Sum() : 0;
 
-        for (int i = 0; i < diceList.Count; i++)
-        {
-            SealType seal = diceList[i].GetSealOnFace(diceList[i].Value);
-            if (seal != SealType.None)
-            {
-                sealCounts[seal]++;
-            }
-        }
-
-        // 余りダイスの計算
-        int unusedDiceSum = 0;
-        if (handResult.UnusedDice != null)
-        {
-            foreach (int val in handResult.UnusedDice)
-            {
-                unusedDiceSum += val;
-            }
-        }
-        result.UnusedDiceScore = unusedDiceSum;
-
-        // 加算系シールの適応
-        // レギオンシール
+        // 3. レギオンの総数を集計
         int totalLegionOnAllDice = 0;
-        int addScore = 50;
-        foreach(var dice in diceList)
+        foreach (var d in diceList)
         {
             for (int f = 1; f < 6; f++)
             {
-                if(dice.GetSealOnFace(f) == SealType.Legion)
-                {
-                    totalLegionOnAllDice++;
-                }
+                if (d.GetSealOnFace(f) == SealType.Legion) totalLegionOnAllDice++;
             }
         }
-        int activeLgionCount = sealCounts[SealType.Legion];
-        int LegionAdd = (totalLegionOnAllDice * addScore) * activeLgionCount;
+        int legionAddAmount = totalLegionOnAllDice * LegionAddScore;
 
-        // スパークシール
-        int sparkCount = 0;
-        if (handResult.HandType != HandType.NoHand && handResult.HandType != HandType.Straight)
+        // フルハウスの3ダイスを特定
+        int tripleValue = -1;
+        if (handResult.HandType == HandType.FullHouse)
+            tripleValue = handResult.UsedDice.GroupBy(x => x).First(g => g.Count() == 3).Key;
+
+        var usedPool = new List<int>(handResult.UsedDice);
+        var rawSteps = new List<DiceScoreStep>();
+
+        float runningSealMultiplier = 1.0f;
+        int runningSealAddScore = 0;
+        int runningEarnedCoins = 0;
+
+        // 4. ダイス5個の判定
+        for (int i = 0; i < diceList.Count; i++)
         {
-            // 役に使われた出目をコピー
-            var remainingUseDice = new List<int>(handResult.UsedDice);
+            var d = diceList[i];
+            SealType seal = d.GetSealOnFace(d.Value);
 
-            for (int i = 0; i < diceList.Count; i++)
+            bool isUsed = usedPool.Remove(d.Value);
+            bool isTriple = (handResult.HandType == HandType.FullHouse && d.Value == tripleValue);
+
+            int add = 0;
+            float mul = 1.0f;
+
+            switch (seal)
             {
-                var dice = diceList[i];
-
-                // このダイスが役の役に使われているかをチェック
-                if (remainingUseDice.Contains(dice.Value))
-                {
-                    remainingUseDice.Remove(dice.Value);
-
-                    // かつ、その出目に雷シールが貼られていればカウント
-                    if (dice.GetSealOnFace(dice.Value) == SealType.Spark)
-                    {
-                        sparkCount++;
-                    }
-                }
-            }
-        }
-        int sparkAdd = SparkAddScores[Mathf.Min(sparkCount, 5)];
-
-        // 加算合計
-        result.SealAddScore = LegionAdd + sparkAdd;
-
-        // 基礎点の小計
-        result.TotalBaseScore = result.HandBaseScore + result.UnusedDiceScore + result.SealAddScore;
-
-        // 乗算系シールの適応
-        float totalMultiplier = 1.0f;
-
-        // ブレイズシール
-        totalMultiplier *= BlazeMultipliers[Mathf.Min(sealCounts[SealType.Blaze], 5)];
-
-        // フロストシール
-        totalMultiplier *= FrostMultipliers[Mathf.Min(sealCounts[SealType.Frost], 5)];
-
-        // アシンメトリーシール
-        int AsymmetryCount = 0;
-        foreach (var dice in diceList)
-        {
-            if (dice.GetSealOnFace(dice.Value) == SealType.Asymmetry && (dice.Value % 2 != 0))
-            {
-                AsymmetryCount++;
-            }
-        }
-        totalMultiplier *= AsymmetryMultipliers[Mathf.Min(AsymmetryCount, 5)];
-
-        // シンメトリーシール
-        int SymmetryCount = 0;
-        foreach (var dice in diceList)
-        {
-            if (dice.GetSealOnFace(dice.Value) == SealType.Symmetry && (dice.Value % 2 == 0))
-            {
-                SymmetryCount++;
-            }
-        }
-        totalMultiplier *= SymmetryMultipliers[Mathf.Min(SymmetryCount, 5)];
-
-        // ギャンブルシール
-        int gambleCount = 0;
-        bool isGambleBusted = false;
-
-        if (handResult.HandType == HandType.NoHand)
-        {
-            for (int i = 0; i < diceList.Count; i++)
-            {
-                if (diceList[i].GetSealOnFace(diceList[i].Value) == SealType.Gamble)
-                {
-                    // 役なしかつ博打シールが提出された場合バースト判定（スコア0）
-                    isGambleBusted = true;
+                case SealType.Blaze:
+                    mul = BlazeMultiplier;
                     break;
-                }
-            }
-        }
-        else
-        {
-            // 役ありの場合、役使用ダイスと不使用ダイスを仕分け
-            var remainingDice = new List<int>(handResult.UsedDice);
-
-            for (int i = 0; i < diceList.Count; i++)
-            {
-                // 各ダイスの貼られているシールをチェック
-                var dice = diceList[i];
-                SealType seal = dice.GetSealOnFace(dice.Value);
-
-                if (seal == SealType.Gamble)
-                {
-                    if (remainingDice.Contains(dice.Value))
-                    {
-                        // 貼られているのがギャンブルシールかつ使用ダイスリストに含まれているならリストから削除
-                        remainingDice.Remove(dice.Value);
-                        gambleCount++;
-                    }
-                    else
-                    {
-                        // 使用ダイスリストに含まれなければバースト
-                        isGambleBusted = true;
-                    }
-                }
-            }
-        }
-
-        // ギャンブルシールの適応
-        if (isGambleBusted)
-        {
-            totalMultiplier *= 0.5f;
-        }
-        else if (gambleCount > 0)
-        {
-            totalMultiplier *= 2.5f;
-        }
-
-        // マーベリックシール
-        bool maverickTriggered = false;
-        foreach (var dice in diceList)
-        {
-            // 孤高シールが出目になっているダイスをチェック
-            if (dice.GetSealOnFace(dice.Value) == SealType.Maverick)
-            {
-                // そのダイスの3面全てチェック
-                bool isPureMaverick = true;
-                int maverickFaceCount = 0;
-                for (int f = 0; f < 6; f++)
-                {
-                    SealType s = dice.GetSealOnFace(f);
-                    if (s == SealType.Maverick) maverickFaceCount++;
-                    else if (s != SealType.None) isPureMaverick = false;
-                }
-
-                if (isPureMaverick && maverickFaceCount > 0)
-                {
-                    maverickTriggered = true;
+                case SealType.Frost:
+                    mul = FrostMultiplier;
+                    result.DisableBossPassive = true;
                     break;
-                }
+                case SealType.Asymmetry:
+                    if (d.Value % 2 != 0) mul = AsymmetryMultipliers;
+                    break;
+                case SealType.Symmetry:
+                    if (d.Value % 2 == 0) mul = SymmetryMultipliers;
+                    break;
+                case SealType.Gamble:
+                    mul = (isUsed && handResult.HandType != HandType.NoHand) ?
+                        GambleSuccessMultiplier : GambleBurstMultiplier;
+                    break;
+                case SealType.Spark:
+                    if (isUsed &&
+                        handResult.HandType != HandType.NoHand &&
+                        handResult.HandType != HandType.Straight)
+                        add = SparkAddScores;
+                    break;
+                case SealType.Legion:
+                    add = legionAddAmount;
+                    break;
+                case SealType.Treasure:
+                    runningEarnedCoins += TreasureCoins;
+                    break;
+                case SealType.Maverick:
+                    bool isPure = true;
+                    int count = 0;
+                    for (int f = 1; f <= 6; f++)
+                    {
+                        SealType s = d.GetSealOnFace(f);
+                        if (s == SealType.Maverick) count++;
+                        else if (s != SealType.None) isPure = false;
+                    }
+                    if (isPure && count > 0) mul = MarvericMultiplier;
+                    break;
             }
+
+            runningSealAddScore += add;
+            runningSealMultiplier *= mul;
+
+            rawSteps.Add(new DiceScoreStep
+            {
+                OriginalIndex = i,
+                Value = d.Value,
+                Seal = seal,
+                AddScore = add,
+                MultiplierRate = mul,
+                IsUsedInHand = isUsed,
+                IsTripleInFullHouse = isTriple
+            });
+
         }
 
-        if (maverickTriggered)
-        {
-            totalMultiplier *= 2.0f;
-        }
-        result.IsSoloTriggers = maverickTriggered;
-
-        // フルハウス成立時の効果適応
-        if(handResult.HandType == HandType.FullHouse)
-        {
-            totalMultiplier *= 1.5f;
-        }
-
-        // ストレート成立時の効果適応
-        if(handResult.HandType == HandType.Straight)
-        {
-            totalMultiplier *= 2.0f;
-        }
-
-        // パッシブ（督促状）の適応
-        if (GameDataManager.Instance != null && GameDataManager.Instance.HasPassive(PassiveType.ShowdownMedal))
-        {
-            if (remainingTurns == 1) totalMultiplier *= 3.0f;
-        }
-
-        // パッシブ（預金通帳）の適応
-        if(GameDataManager.Instance!= null && GameDataManager.Instance.HasPassive(PassiveType.PlatinumBank))
-        {
-            int coins = GameDataManager.Instance.Coins;
-            float bonus = (coins / 2) * 0.1f;
-            totalMultiplier *= (1.0f + bonus);
-        }
-
-        result.TotalMultiplier = totalMultiplier;
-
-        // その他シール（金箔・氷）の適応
-        int goldCount = Mathf.Min(sealCounts[SealType.Treasure], 5);
-
-        result.EarnedCoins = TreasureCoins[goldCount];
-        result.DisableBossPassive = sealCounts[SealType.Frost] > 0;
+        result.SealAddScore = runningSealAddScore;
+        result.SealMultiplier = runningSealMultiplier;
+        result.EarnedCoins = runningEarnedCoins;
 
         // ストレート成立時のコイン獲得
-        if(handResult.HandType == HandType.Straight)
+        if (handResult.HandType == HandType.Straight) result.EarnedCoins += 3;
+
+        // 5. 役倍率
+        float handMul = 1.0f;
+        if (handResult.HandType == HandType.FullHouse) handMul *= 1.5f;
+        if (handResult.HandType == HandType.Straight) handMul *= 2.0f;
+        result.HandMultiplier = handMul;
+
+        // 6. パッシブ倍率
+        float passiveMul = 1.0f;
+        if (GameDataManager.Instance != null && GameDataManager.Instance.HasPassive(PassiveType.PlatinumBank))
         {
-            result.EarnedCoins += 3;
+            float bonus = 1.0f + (GameDataManager.Instance.Coins / 2) * 0.1f;
+            if (bonus > 1.01f)
+            {
+                passiveMul *= bonus;
+                result.TriggeredPassives.Add(PassiveType.PlatinumBank);
+            }
         }
 
-        // 最終スコア産出
+        if (GameDataManager.Instance != null && GameDataManager.Instance.HasPassive(PassiveType.ShowdownMedal))
+        {
+            if (remainingTurns == 1)
+            {
+                passiveMul *= 3.0f;
+                result.TriggeredPassives.Add(PassiveType.ShowdownMedal);
+            }
+        }
+        result.PassiveMultiplier = passiveMul;
+
+        // 7. 小計と総合倍率
+        result.TotalBaseScore = result.HandBaseScore + result.UnusedDiceScore + result.SealAddScore;
+        result.TotalMultiplier = result.SealMultiplier * result.HandMultiplier * result.PassiveMultiplier;
         result.FinalScore = Mathf.RoundToInt(result.TotalBaseScore * result.TotalMultiplier);
 
+        // 8. ソート
+        result.SortedSteps = rawSteps
+            .OrderByDescending(x => x.IsUsedInHand)
+            .ThenByDescending(x => x.IsTripleInFullHouse)
+            .ThenBy(x => x.Value)
+            .ThenBy(x => x.OriginalIndex)
+            .ToList();
+
         return result;
+    }
+
+    // 各ダイスの内訳を計算
+    public static List<DiceScoreStep> BuildDiceSteps(HandEvaluationResult handResult, List<Dice> diceList)
+    {
+        var steps = new List<DiceScoreStep>();
+        if (diceList == null || handResult == null) return steps;
+
+        // フルハウスで3個ある出目を検出
+        int tripleValue = -1;
+        if (handResult.HandType == HandType.FullHouse)
+            tripleValue = handResult.UsedDice.GroupBy(x => x).First(g => g.Count() == 3).Key;
+
+        // レギオンの枚数をカウント
+        int totalLegionCount = 0;
+        foreach (var d in diceList)
+        {
+            for (int f = 1; f <= 6; f++)
+            {
+                if (d.GetSealOnFace(f) == SealType.Legion) totalLegionCount++;
+            }
+        }
+        int legionAddperDice = totalLegionCount * 50;
+
+        var usedPool = new List<int>(handResult.UsedDice);
+
+        for (int i = 0; i < diceList.Count; i++)
+        {
+            var d = diceList[i];
+            SealType seal = d.GetSealOnFace(d.Value);
+
+            int add = 0;
+            float mul = 1.0f;
+            bool isUsed = usedPool.Remove(d.Value);
+            bool isTriple = (handResult.HandType == HandType.FullHouse && d.Value == tripleValue);
+
+            switch (seal)
+            {
+                case SealType.Blaze:
+                    mul = 1.2f;
+                    break;
+                case SealType.Frost:
+                    mul = 1.1f;
+                    break;
+                case SealType.Asymmetry:
+                    if (d.Value % 2 != 0) mul = 1.3f;
+                    break;
+                case SealType.Symmetry:
+                    if (d.Value % 2 == 0) mul = 1.3f;
+                    break;
+                case SealType.Gamble:
+                    mul = (handResult.UsedDice.Contains(d.Value)) ? 2.5f : 0.5f;
+                    break;
+                case SealType.Spark:
+                    if (handResult.HandType != HandType.NoHand &&
+                        handResult.HandType != HandType.Straight &&
+                        handResult.UsedDice.Contains(d.Value)) add = 100;
+                    break;
+                case SealType.Legion:
+                    add = legionAddperDice;
+                    break;
+                case SealType.Maverick:
+                    bool isPureMarveric = true;
+                    int marvericCount = 0;
+                    for (int f = 1; f <= 6; f++)
+                    {
+                        SealType s = d.GetSealOnFace(f);
+                        if (s == SealType.Maverick) marvericCount++;
+                        else if (s != SealType.None) isPureMarveric = false;
+                    }
+
+                    if (isPureMarveric && marvericCount > 0) mul = 2.0f;
+                    break;
+            }
+
+            steps.Add(new DiceScoreStep
+            {
+                OriginalIndex = i,
+                Value = d.Value,
+                Seal = seal,
+                AddScore = add,
+                MultiplierRate = mul,
+                IsUsedInHand = isUsed,
+                IsTripleInFullHouse = isTriple
+            });
+        }
+
+        /// <summry>
+        /// 表示順をソート
+        /// 優先度
+        /// 1. 役に使われたダイス
+        /// 2. フルハウスの3個ダイス
+        /// 3. 出目昇順
+        /// 4. 元のインデックス順
+        /// </summry>
+        return steps
+            .OrderByDescending(x => x.IsUsedInHand)
+            .ThenByDescending(x => x.IsTripleInFullHouse)
+            .ThenBy(x => x.Value)
+            .ThenBy(x => x.OriginalIndex)
+            .ToList();
     }
 }
