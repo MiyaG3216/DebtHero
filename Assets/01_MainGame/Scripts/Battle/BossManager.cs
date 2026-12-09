@@ -3,6 +3,7 @@ using UnityEngine;
 public enum BossTraitType
 {
     None,
+    ScoreMinus50,
     Fee75Percent,
     DisableEven,
     DisableOdd,
@@ -49,63 +50,6 @@ public class BossManager : MonoBehaviour
         CurrentFinalBossTrait = traits[Random.Range(0, traits.Length)];
     }
 
-    public int ApplyBossTrait(BossTraitType trait,
-                              HandEvaluationResult handResult,
-                              int calcuratedScore,
-                              bool isIceActive)
-    {
-        // 特性なしの場合、そのままスコアを返す
-        if (trait == BossTraitType.None) return calcuratedScore;
-
-        // 氷シールが適応されている場合は、特性を無効（スコアをそのまま返す）
-        if (isIceActive)
-        {
-            return calcuratedScore;
-        }
-
-        int finalScore = calcuratedScore;
-
-        switch (trait)
-        {
-            case BossTraitType.Fee75Percent:
-                finalScore = Mathf.RoundToInt(calcuratedScore * 0.75f);
-                break;
-
-            case BossTraitType.DisableEven:     // 役に使ったダイスに偶数が含まれている場合、スコア無効
-                if (handResult.UsedDice.Exists(x => x % 2 == 0))
-                {
-                    finalScore = Mathf.RoundToInt(calcuratedScore * 0.5f);
-                }
-                break;
-
-            case BossTraitType.DisableOdd:      // 役に使ったダイスに奇数が含まれている場合、スコア無効
-                if (handResult.UsedDice.Exists(x => x % 2 != 0))
-                {
-                    finalScore = Mathf.RoundToInt(calcuratedScore * 0.5f);
-                }
-                break;
-
-            case BossTraitType.HalfPair: // ペア系の役のスコアを半減
-                if (handResult.HandType == HandType.OnePair || handResult.HandType == HandType.TwoPair ||
-                    handResult.HandType == HandType.ThreeDice || handResult.HandType == HandType.FourDice ||
-                    handResult.HandType == HandType.FullHouse || handResult.HandType == HandType.FiveDice)
-                {
-                    finalScore = Mathf.RoundToInt(calcuratedScore * 0.65f);
-                }
-                break;
-
-            case BossTraitType.DisableHighHand:
-                if (handResult.HandType == HandType.FullHouse || handResult.HandType == HandType.Straight ||
-                    handResult.HandType == HandType.FiveDice)
-                {
-                    finalScore = Mathf.RoundToInt(calcuratedScore * 0.5f);
-                }
-                break;
-        }
-
-        return finalScore;
-    }
-
     // 現在の役がボス特性の減算対象か判定
     public bool WillBossTraitApply(BossTraitType trait, HandEvaluationResult handResult)
     {
@@ -113,6 +57,9 @@ public class BossManager : MonoBehaviour
 
         switch (trait)
         {
+            case BossTraitType.ScoreMinus50:
+                return true;
+
             case BossTraitType.Fee75Percent:
                 return true;
 
@@ -166,5 +113,15 @@ public class BossManager : MonoBehaviour
 
             default: return 1.0f;
         }
+    }
+
+    // 中ボス1の減算額を取得
+    public int GetBossScorePenalty(BossTraitType trait,bool isFrostActive)
+    {
+        if(trait == BossTraitType.ScoreMinus50 && !isFrostActive)
+        {
+            return 50;
+        }
+        return 0;
     }
 }
