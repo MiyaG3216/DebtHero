@@ -3,7 +3,6 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 using TMPro;
-using UnityEngine.Rendering;
 
 public class RewardUIManager : MonoBehaviour
 {
@@ -40,7 +39,15 @@ public class RewardUIManager : MonoBehaviour
     [SerializeField] private List<TextMeshProUGUI> _passiveCardDescs;
     [SerializeField] private Button _passiveConfirmButton;
 
-    private SealType _selectedSeal = SealType.None;
+    [Header("ドラッグ＆ドロップ設定")]
+    [SerializeField] private Canvas _mainCanvas;
+
+    [SerializeField] private GameObject _warningDialogPanel;
+    [SerializeField] private TextMeshProUGUI _warningDialogText;
+    [SerializeField] private Button _warningConfirmButton;
+    [SerializeField] private Button _warningCancelButton;
+
+    private SealType[] _offeredSlotSeals = new SealType[5] { SealType.None, SealType.None, SealType.None, SealType.None, SealType.None };
     private int _selectedDiceIndex = 0;             // 選択中のダイス
 
     private List<PassiveType> _currentOfferedPassives = new List<PassiveType>();
@@ -55,20 +62,17 @@ public class RewardUIManager : MonoBehaviour
         {
             if (_rewardPanel != null && _rewardPanel.activeSelf) return true;
             if (_passiveSelectPanel != null && _passiveSelectPanel.activeSelf) return true;
-
+            if (_warningDialogPanel != null && _warningDialogPanel.activeSelf) return true;
             return false;
         }
     }
 
+    public int RemainingPicks => (_rewardManager != null) ? _rewardManager.RemainingPicks : 0;
+
     // ===== Unityメッセージ =====
     private void Start()
     {
-        // シールカードのクリックイベント登録
-        for (int i = 0; i < _sealCardButtons.Count; i++)
-        {
-            int index = i;
-            _sealCardButtons[i].onClick.AddListener(() => OnSealCardClicked(index));
-        }
+        if (_mainCanvas == null) _mainCanvas = GetComponentInParent<Canvas>();
 
         // ダイスタブのクリックイベント登録
         for (int i = 0; i < _diceTabButtons.Count; i++)
@@ -77,16 +81,13 @@ public class RewardUIManager : MonoBehaviour
             _diceTabButtons[i].onClick.AddListener(() => OnDiceTabClicked(index));
         }
 
-        // 面ボタンのクリックイベント
-        for (int i = 0; i < _faceButtons.Count; i++)
-        {
-            int index = i + 1;
-            _faceButtons[i].onClick.AddListener(() => OnFaceButtonClicked(index));
-        }
-
         // 「次へ」ボタン
         if (_nextStageButton != null)
             _nextStageButton.onClick.AddListener(OnNextStageClicked);
+
+        if (_warningDialogPanel != null) _warningDialogPanel.SetActive(false);
+        if (_warningConfirmButton != null) _warningConfirmButton.onClick.AddListener(ExecuteNextStage);
+        if (_warningCancelButton != null) _warningCancelButton.onClick.AddListener(() => _warningDialogPanel.SetActive(false));
 
         // パッシブカードのクリックイベント
         for (int i = 0; i < _passiveCardButtons.Count; i++)
@@ -110,11 +111,224 @@ public class RewardUIManager : MonoBehaviour
     // ===== メソッド =====
     public void OpenRewardUI()
     {
-        _selectedSeal = SealType.None;
         _selectedDiceIndex = 0;
+
+        // 提示されたシールを5枠のスロットに固定表示（左詰め防止）
+        if (_rewardManager != null && _rewardManager.CurrentOfferSeals != null)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                _offeredSlotSeals[i] = (i < _rewardManager.CurrentOfferSeals.Count) ? _rewardManager.CurrentOfferSeals[i] : SealType.None;
+            }
+        }
 
         _rewardPanel.SetActive(true);
         UpdateRewardUI();
+    }
+
+    public void UpdateRewardUI()
+    {
+        if (_rewardManager == null) return;
+
+        var diceList = (GameDataManager.Instance != null) ? GameDataManager.Instance.PlayerDiceList : null;
+        if (diceList == null) return;
+
+        // ヘッダーテキスト
+        int remaining = _rewardManager.RemainingPicks;
+
+        if (_initialSealSetup)
+        {
+            _headerText.text = (remaining > 0) ?
+                $"シールを選んでダイスに貼ってください。（残り：{remaining} 枚）" :
+                "『次へ進む』ボタンを押してください。";
+        }
+        else
+        {
+            _headerText.text = (remaining > 0) ?
+                $"【勝利報酬】シールを選んでダイスに貼ってください。(残り：<b>{remaining} 枚</b>)" :
+                "【貼り付け完了】『次へ進む』ボタンを押してください。";
+        }
+
+        // 提示シールカード
+        for (int i = 0; i < _sealCardButtons.Count; i++)
+        {
+            SealType seal = _offeredSlotSeals[i];
+
+            if (seal != SealType.None)
+            {
+                _sealCardButtons[i].gameObject.SetActive(true);
+
+                string sealName = GameMasterData.GetSealName(seal);
+                string sealDesc = GameMasterData.GetSealDescription(seal);
+                _sealCardText[i].text = $"{sealName}\n{sealDesc}";
+
+                if (_sealCardIcons != null && i < _sealCardIcons.Count && _sealCardIcons[i] != null)
+                {
+                    Sprite icon = (GameDataManager.Instance != null) ? GameDataManager.Instance.GetSealIcon(seal) : null;
+                    _sealCardIcons[i].sprite = icon;
+                    _sealCardIcons[i].gameObject.SetActive(icon != null);
+                }
+
+                var drag = _sealCardButtons[i].GetComponent<DraggableSealCard>();
+                if (drag == null) drag = _sealCardButtons[i].gameObject.AddComponent<DraggableSealCard>();
+                drag.Setup(seal, i, this, _mainCanvas);
+
+                _sealCardButtons[i].interactable = remaining > 0;
+            }
+            else
+            {
+                // 使用済みの枠は非表示
+                _sealCardButtons[i].gameObject.SetActive(false);
+            }
+        }
+
+        // ダイスタブの表示
+        for (int i = 0; i < _diceTabButtons.Count; i++)
+        {
+            if (i < diceList.Count)
+            {
+                var dice = diceList[i];
+                bool isSelected = (i == _selectedDiceIndex);
+                _diceTabTexts[i].text = $"ダイス {i + 1}";
+
+                // ダイスアイコンを表示
+                if (_diceTabIcons != null && i < _diceTabIcons.Count && _diceTabIcons[i] != null)
+                    _diceTabIcons[i].sprite = GameDataManager.Instance.GetDiceIcon(dice.Type);
+
+                // 選択中はボタンを黄色に
+                _diceTabButtons[i].image.color = isSelected ? Color.yellow : Color.white;
+            }
+        }
+
+        // 選択中ダイスの1-6の面表示
+        var currentDice = diceList[_selectedDiceIndex];
+
+        for (int i = 0; i < _faceButtons.Count; i++)
+        {
+            int faceVal = i + 1;
+
+            SealType sealOnFace = currentDice.GetSealOnFace(faceVal);
+
+            // 面の数字を表示
+            _faceTexts[i].text = $"{faceVal}";
+
+            // 貼られているシールを表示
+            if (_faceSealIcons != null && i < _faceSealIcons.Count && _faceSealIcons[i] != null)
+            {
+                if (sealOnFace != SealType.None)
+                {
+                    _faceSealIcons[i].sprite = GameDataManager.Instance.GetSealIcon(sealOnFace);
+                    _faceSealIcons[i].gameObject.SetActive(true);
+                }
+                else
+                {
+                    _faceSealIcons[i].gameObject.SetActive(false);
+                }
+            }
+            // シールが選択されていて、ピック数が残っていれば貼れる
+            _faceButtons[i].interactable = true;
+            _faceButtons[i].image.color = Color.white;
+        }
+
+        // 『次へ進む』ボタン
+        if (_nextStageButton != null)
+        {
+            _nextStageButton.interactable = true;
+        }
+    }
+
+    // シールが特定のダイス面にドロップされたときの処理
+    public bool OnSealDroppedOnFace(SealType seal, int slotIndex, int faceValue)
+    {
+        if (_rewardManager == null || _rewardManager.RemainingPicks <= 0) return false;
+
+        bool success = _rewardManager.ApplySealToDice(seal, _selectedDiceIndex, faceValue);
+        if (success)
+        {
+            if (slotIndex >= 0 && slotIndex < _offeredSlotSeals.Length)
+                _offeredSlotSeals[slotIndex] = SealType.None;
+
+            // 効果音の再生
+            if (SoundManager.Instance != null) SoundManager.Instance.PlaySE(SeType.SealAttach);
+            UpdateRewardUI();
+            return true;
+        }
+        return false;
+    }
+
+    // ドロップされたオブジェクトから1～6の面番号を取得する
+    public int GetFaceValueFromObject(GameObject obj)
+    {
+        for (int i = 0; i < _faceButtons.Count; i++)
+        {
+            // ボタン自身またはその子の上で話されたか判定
+            if (_faceButtons[i].gameObject == obj || obj.transform.IsChildOf(_faceButtons[i].transform))
+            {
+                return i + 1;
+            }
+        }
+        return -1;
+    }
+
+    // ダイスタブがクリックされたときのイベント
+    private void OnDiceTabClicked(int diceIndex)
+    {
+        _selectedDiceIndex = diceIndex;
+        UpdateRewardUI();
+    }
+
+    // 次へボタンがクリックされたとき
+    private void OnNextStageClicked()
+    {
+        int remaining = RemainingPicks;
+
+        if (remaining > 0)
+        {
+            // 残り枚数がある場合は警告ダイアログを表示
+            if (_warningDialogPanel != null)
+            {
+                if (_warningDialogText != null)
+                {
+                    _warningDialogText.text = $"まだシールを貼ることができます。\n（残り {remaining} 枚）\n本当に進みますか？";
+                }
+                _warningDialogPanel.SetActive(true);
+            }
+            else
+            {
+                ExecuteNextStage();
+            }
+        }
+        else
+        {
+            // 残り0枚ならそのまま次へ
+            ExecuteNextStage();
+        }
+    }
+
+    // 次のシーンへの遷移処理
+    private void ExecuteNextStage()
+    {
+        if (_warningDialogPanel != null) _warningDialogPanel.SetActive(false);
+        _nextStageButton.interactable = false;
+
+        // 初期シール貼り付け完了後はバトルへ
+        if (_initialSealSetup)
+        {
+            _initialSealSetup = false;
+            if (GameDataManager.Instance != null)
+                GameDataManager.Instance.HasSetupInitialSeals = true;
+
+            SceneManager.LoadScene("Scene_Battle");
+
+            return;
+        }
+
+        // 通常報酬時はMapへ移動
+        if (GameDataManager.Instance != null)
+        {
+            GameDataManager.Instance.CurrentStageIndex++;
+        }
+        SceneManager.LoadScene("Scene_Map");
     }
 
     // パッシブアイテム選択パネルを開く
@@ -145,131 +359,6 @@ public class RewardUIManager : MonoBehaviour
         _passiveSelectPanel.SetActive(true);
     }
 
-    public void UpdateRewardUI()
-    {
-        if (_rewardManager == null) return;
-
-        var diceList = (GameDataManager.Instance != null) ? GameDataManager.Instance.PlayerDiceList : null;
-        if (diceList == null) return;
-
-        // ヘッダーテキスト
-        int remaining = _rewardManager.RemainingPicks;
-
-        if (_initialSealSetup)
-        {
-            _headerText.text = (remaining > 0) ?
-                $"シールを選んでダイスに貼ってください。（残り：{remaining} 枚）" :
-                "『次へ進む』ボタンを押してください。";
-        }
-        else
-        {
-            _headerText.text = (remaining > 0) ?
-                $"【勝利報酬】シールを選んでダイスに貼ってください。(残り：<b>{remaining} 枚</b>)" :
-                "【貼り付け完了】『次へ進む』ボタンを押してください。";
-        }
-
-        // 提示シールカード
-        for (int i = 0; i < _sealCardButtons.Count; i++)
-        {
-            if (i < _rewardManager.CurrentOfferSeals.Count)
-            {
-                _sealCardButtons[i].gameObject.SetActive(true);
-
-                SealType seal = _rewardManager.CurrentOfferSeals[i];
-
-                string isSelected = (_selectedSeal == seal) ? "\n<color=green>【選択中】</color>" : "";
-
-                // シール名と説明を取得
-                string sealName = GameMasterData.GetSealName(seal);
-                string sealDesc = GameMasterData.GetSealDescription(seal);
-
-                _sealCardText[i].text = $"<b>{sealName}</b>\n{sealDesc}{isSelected}";
-
-                // シール画像を設定
-                if (_sealCardIcons != null && i < _sealCardIcons.Count && _sealCardIcons[i] != null)
-                {
-                    Sprite icon = (GameDataManager.Instance != null) ?
-                        GameDataManager.Instance.GetSealIcon(seal) : null;
-
-                    if (icon != null)
-                    {
-                        _sealCardIcons[i].sprite = icon;
-                        _sealCardIcons[i].gameObject.SetActive(true);
-                    }
-                    else
-                    {
-                        _sealCardIcons[i].gameObject.SetActive(false);
-                    }
-                }
-
-                _sealCardButtons[i].interactable = remaining > 0;
-            }
-            else
-            {
-                _sealCardButtons[i].gameObject.SetActive(false);
-            }
-        }
-
-        // ダイスタブの表示
-        for (int i = 0; i < _diceTabButtons.Count; i++)
-        {
-            if (i < diceList.Count)
-            {
-                var dice = diceList[i];
-                bool isSelected = (i == _selectedDiceIndex);
-
-                //string isCurrent = (i == _selectedDiceIndex) ? "<color=green>▶</color>" : " ";
-                //_diceTabTexts[i].text = $"{isCurrent}ダイス[{i + 1}]\n({GameMasterData.GetDiceName(dice.Type)})";
-                _diceTabTexts[i].text = $"ダイス {i + 1}";
-
-                // ダイスアイコンを表示
-                if (_diceTabIcons != null && i < _diceTabIcons.Count && _diceTabIcons[i] != null)
-                    _diceTabIcons[i].sprite = GameDataManager.Instance.GetDiceIcon(dice.Type);
-
-                // 選択中はボタンを黄色に
-                _diceTabButtons[i].image.color = isSelected ? Color.yellow : Color.white;
-            }
-        }
-
-        // 選択中ダイスの1-6の面表示
-        var currentDice = diceList[_selectedDiceIndex];
-
-        for (int i = 0; i < _faceButtons.Count; i++)
-        {
-            int faceVal = i + 1;
-
-            SealType sealOnFace = currentDice.GetSealOnFace(faceVal);
-
-            // 面の数字を表示
-            _faceTexts[i].text = $"{faceVal}";
-
-            //string sealText = (sealOnFace != SealType.None) ? $"<{GameMasterData.GetSealName(sealOnFace)}>" : "[空き]";
-
-            // 貼られているシールを表示
-            if (_faceSealIcons != null && i < _faceSealIcons.Count && _faceSealIcons[i] != null)
-            {
-                if (sealOnFace != SealType.None)
-                {
-                    _faceSealIcons[i].sprite = GameDataManager.Instance.GetSealIcon(sealOnFace);
-                    _faceSealIcons[i].gameObject.SetActive(true);
-                }
-                else
-                {
-                    _faceSealIcons[i].gameObject.SetActive(false);
-                }
-            }
-            // シールが選択されていて、ピック数が残っていれば貼れる
-            _faceButtons[i].interactable = (_selectedSeal != SealType.None) && (remaining > 0);
-            _faceButtons[i].image.color = Color.white;
-        }
-
-        // 『次へ進む』ボタン
-        if (_nextStageButton != null)
-        {
-            _nextStageButton.interactable = (remaining <= 0);
-        }
-    }
-
     private void UpdatePassiveCardsUI()
     {
         // カードボタンの表示を更新
@@ -295,9 +384,7 @@ public class RewardUIManager : MonoBehaviour
 
                 // 選択中のフレームの色を切り替える
                 if (_passiveCardFrames != null && i < _passiveCardFrames.Count && _passiveCardFrames[i] != null)
-                {
                     _passiveCardFrames[i].color = isSelected ? Color.yellow : Color.white;
-                }
 
                 _passiveCardButtons[i].gameObject.SetActive(true);
             }
@@ -306,68 +393,6 @@ public class RewardUIManager : MonoBehaviour
                 _passiveCardButtons[i].gameObject.SetActive(false);
             }
         }
-    }
-
-    // シールカードがクリックされた時のイベント
-    private void OnSealCardClicked(int cardIndex)
-    {
-        if (cardIndex < _rewardManager.CurrentOfferSeals.Count)
-        {
-            _selectedSeal = _rewardManager.CurrentOfferSeals[cardIndex];
-            UpdateRewardUI();
-        }
-    }
-
-    // ダイスタブがクリックされたときのイベント
-    private void OnDiceTabClicked(int diceIndex)
-    {
-        _selectedDiceIndex = diceIndex;
-        UpdateRewardUI();
-    }
-
-    // 面ボタンがクリックされたときのイベント（シールを貼る）
-    private void OnFaceButtonClicked(int faceValue)
-    {
-        if (_selectedSeal == SealType.None) return;
-
-        // シールを貼り付け
-        bool success = _rewardManager.ApplySealToDice(_selectedSeal, _selectedDiceIndex, faceValue);
-
-        if (success)
-        {
-            // シール貼り付け音
-            if (SoundManager.Instance != null) SoundManager.Instance.PlaySE(SeType.SealAttach);
-
-            // 貼れたら選択を解除
-            _selectedSeal = SealType.None;
-
-            UpdateRewardUI();
-        }
-    }
-
-    // 次へボタンがクリックされたとき
-    private void OnNextStageClicked()
-    {
-        _nextStageButton.interactable = false;
-
-        // 初期シール貼り付け完了後はバトルへ
-        if (_initialSealSetup)
-        {
-            _initialSealSetup = false;
-            if (GameDataManager.Instance != null)
-                GameDataManager.Instance.HasSetupInitialSeals = true;
-
-            SceneManager.LoadScene("Scene_Battle");
-
-            return;
-        }
-
-        // 通常報酬時はMapへ移動
-        if (GameDataManager.Instance != null)
-        {
-            GameDataManager.Instance.CurrentStageIndex++;
-        }
-        SceneManager.LoadScene("Scene_Map");
     }
 
     // パッシブアイテムが選択されたとき
@@ -404,11 +429,7 @@ public class RewardUIManager : MonoBehaviour
     public void OpenInitialSealUI()
     {
         _initialSealSetup = true;
-        _selectedSeal = SealType.None;
-        _selectedDiceIndex = 0;
-
-        _rewardPanel.SetActive(true);
-        UpdateRewardUI();
+        OpenRewardUI();
     }
 
     ////////////////////
@@ -421,15 +442,6 @@ public class RewardUIManager : MonoBehaviour
     // シール貼り付けをスキップ
     private void OnSealSkipCliced()
     {
-        if (_rewardManager != null)
-        {
-            while (_rewardManager.RemainingPicks > 0)
-            {
-                _rewardManager.ApplySealToDice(SealType.None, 0, 1);
-                break;
-            }
-        }
-        OnNextStageClicked();
+        ExecuteNextStage();
     }
-
 }
