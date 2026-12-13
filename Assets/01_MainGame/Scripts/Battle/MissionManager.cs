@@ -25,7 +25,7 @@ public class MissionManager : MonoBehaviour
     // 役ミッション
     public HandType TargetHandType = HandType.NoHand;
     public string TargetHandName = "";
-    public int HandMissionReward = 1;
+    public int HandMissionReward = 2;
     public bool IsHandMissionCleared = false;
 
     // 数字ミッション
