@@ -32,8 +32,8 @@ public static class GameMasterData
             case SealType.Blaze: return "倍率 1.2 倍";
             case SealType.Frost: return "ボスの特性を無効\n倍率 1.1 倍";
             case SealType.Gamble: return "役完成で倍率 1.4 倍\nブタで倍率 0.5 倍";
-            case SealType.Legion: return "レギオンの数 × 50 スコアアップ";
-            case SealType.Maverick: return "同じダイスに他にシールがなければ\n倍率 5.0 倍";
+            case SealType.Legion: return "レギオンの数 × 30 スコアアップ";
+            case SealType.Maverick: return "同じダイスに他にシールがなければ\n倍率 2.0 倍";
             case SealType.Spark: return "100 スコアアップ\n倍率 1.1 倍";
             case SealType.Symmetry: return "2,4,6の面に貼ると\n倍率 1.3 倍";
             case SealType.Treasure: return "2 コイン獲得\n倍率 1.1 倍";
@@ -92,13 +92,13 @@ public static class GameMasterData
     {
         switch (type)
         {
-            case PassiveType.GoldCard: return "役の金額が【2倍】になる";
-            case PassiveType.VipCard: return "ショップの全商品が【半額】になる";
-            case PassiveType.MagicianSet: return "イカサマが【2回】まで使用できる";
-            case PassiveType.ShowdownMedal: return "残り1ターンの時、返済金額が【3倍】になる";
-            case PassiveType.PlatinumBank: return "返済金額が【所持コイン × 0.05倍】増加する";
-            case PassiveType.DiceCup: return "リロール回数が【4回】になる";
-            case PassiveType.MetalDerector: return "勝利時の獲得コイン【+3枚】増加";
+            case PassiveType.GoldCard: return "役のスコア【2】倍";
+            case PassiveType.VipCard: return "ショップの商品が【半額】";
+            case PassiveType.MagicianSet: return "イカサマ【+1】回";
+            case PassiveType.ShowdownMedal: return "残り1ターンの時、倍率【3】倍";
+            case PassiveType.PlatinumBank: return "倍率【所持コイン × 0.01】倍";
+            case PassiveType.DiceCup: return "リロール回数【+2】回 ";
+            case PassiveType.MetalDerector: return "獲得コイン【+3】枚";
             default: return "";
         }
     }

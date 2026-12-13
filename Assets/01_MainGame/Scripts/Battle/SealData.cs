@@ -22,7 +22,7 @@ public static class SealCalculator
 {
     // ===== フィールド =====
     // シールの倍率＆加算額
-    private const int LegionAddScore = 50;
+    private const int LegionAddScore = 30;
     private const int SparkAddScores = 100;
     private const int TreasureCoins = 2;
     private const float AsymmetryMultipliers = 1.3f;
@@ -30,7 +30,7 @@ public static class SealCalculator
     private const float FrostMultiplier = 1.1f;
     private const float GambleSuccessMultiplier = 1.4f;
     private const float GambleBurstMultiplier = 0.5f;
-    private const float MarvericMultiplier = 5.0f;
+    private const float MarvericMultiplier = 2.0f;
     private const float SymmetryMultipliers = 1.3f;
     private const float SparkMultiplier = 1.1f;
     private const float TreasureMultiplier = 1.1f;
@@ -180,7 +180,7 @@ public static class SealCalculator
         float passiveMul = 1.0f;
         if (GameDataManager.Instance != null && GameDataManager.Instance.HasPassive(PassiveType.PlatinumBank))
         {
-            float bonus = 1.0f + (GameDataManager.Instance.Coins / 2) * 0.1f;
+            float bonus = 1.0f + (GameDataManager.Instance.Coins * 0.01f);
             if (bonus > 1.01f)
             {
                 passiveMul *= bonus;
