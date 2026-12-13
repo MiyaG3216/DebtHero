@@ -113,7 +113,7 @@ public class ShopManager : MonoBehaviour
     {
         var diceList = GetPlayerDiceList();
 
-        if (diceList == null) return;
+        if (diceList == null || slotIndex < 0 || slotIndex >= diceList.Count) return;
 
         diceList[slotIndex].AttachSeal(faceValue, seal);
     }
