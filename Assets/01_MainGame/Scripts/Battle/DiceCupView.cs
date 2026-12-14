@@ -32,6 +32,11 @@ public class DiceCupView : MonoBehaviour
     [SerializeField] private float _shakeFrequency = 14f;   // 振る速さ
     [SerializeField] private float _snapTiltAngle = 12f;    // 切り返し時のスナップ
 
+    [Header("半透明演出用")]
+    [SerializeField] private Renderer[] _cupRenderers;
+    [SerializeField, Range(0f, 1f)] private float _transparentAlpha = 0.35f;    //半透明度
+    [SerializeField] private float _alphaRestoreExp = 3.5f; // 指数カーブの強さ
+
     [Header("カップ内境界ガード設定")]
     [SerializeField] private float _innerRadius = 3.5f;
     [SerializeField] private float _innerDepth = 10.0f;
@@ -41,6 +46,9 @@ public class DiceCupView : MonoBehaviour
     private Quaternion _restRotation = Quaternion.Euler(-90, 0, 0);
     private List<DiceView3D> _containedDices = new List<DiceView3D>();
     private bool _isTrappingDices = false;
+
+    private List<Material> _cachedMaterials = new List<Material>();
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
     // ===== プロパティ =====
     public Vector3 RestPosition => _restPosition;
@@ -68,6 +76,22 @@ public class DiceCupView : MonoBehaviour
                 if (c != _lidCollider) list.Add(c);
             }
             _cupColliders = list.ToArray();
+        }
+
+        // カップのRendererとマテリアルを取得
+        if (_cupRenderers == null || _cupRenderers.Length == 0)
+            _cupRenderers = GetComponentsInChildren<Renderer>();
+
+        _cachedMaterials.Clear();
+        foreach(var r in _cupRenderers)
+        {
+            if (r != null)
+            {
+                foreach(var mat in r.materials)
+                {
+                    if(mat != null)_cachedMaterials.Add(mat);
+                }
+            }
         }
     }
 
@@ -124,15 +148,6 @@ public class DiceCupView : MonoBehaviour
         if (_currentActionCoroutine != null) StopCoroutine(_currentActionCoroutine);
         _currentActionCoroutine = StartCoroutine(LiftAndShakeRoutine(onShakeStarted));
     }
-
-    //public void RegisterDicesAndShake(List<DiceView3D> dices)
-    //{
-    //    _containedDices = new List<DiceView3D>(dices);
-    //    _isTrappingDices = true;
-
-    //    if (_currentActionCoroutine != null) StopCoroutine(_currentActionCoroutine);
-    //    _currentActionCoroutine = StartCoroutine(LiftAndShakeRoutine());
-    //}
 
     private IEnumerator LiftAndShakeRoutine(Action onShakeStarted)
     {
@@ -214,11 +229,15 @@ public class DiceCupView : MonoBehaviour
             _rb.MovePosition(Vector3.Lerp(startPos, _throwPosition, t));
             _rb.MoveRotation(Quaternion.Slerp(startRot, tiltRot, t));
 
+            // 徐々に透明化
+            SetCupAlpha(Mathf.Lerp(1.0f, _transparentAlpha, t));
+
             yield return new WaitForFixedUpdate();
         }
 
         _rb.MovePosition(_throwPosition);
         _rb.MoveRotation(tiltRot);
+        SetCupAlpha(_transparentAlpha);
 
         // 傾き終わったタイミングでフタ解放
         if (_lidCollider != null) _lidCollider.enabled = false;
@@ -247,15 +266,19 @@ public class DiceCupView : MonoBehaviour
             _rb.MovePosition(Vector3.Lerp(currentPos, _restPosition, t));
             _rb.MoveRotation(Quaternion.Slerp(currentRot, _restRotation, t));
 
+            // 定位置に戻る直前でAlphaを急激に1に戻す
+            float expT = Mathf.Pow(t,_alphaRestoreExp);
+            SetCupAlpha(Mathf.Lerp(_transparentAlpha,1.0f,expT));
+
             yield return new WaitForFixedUpdate();
         }
 
         transform.position = _restPosition;
         transform.rotation = _restRotation;
+        SetCupAlpha(1.0f);
 
         // 定位置に戻ったらコライダを復活
         SetCupCollidersEnabled(true);
-
         _currentActionCoroutine = null;
     }
 
@@ -265,6 +288,29 @@ public class DiceCupView : MonoBehaviour
         foreach (var col in _cupColliders)
         {
             if (col != null) col.enabled = isEnabled;
+        }
+    }
+
+    // カップのマテリアルの透明度を変更
+    private void SetCupAlpha(float alpha)
+    {
+        for (int i = 0; i < _cachedMaterials.Count; i++)
+        {
+            var mat = _cachedMaterials[i];
+            if(mat == null) continue;
+
+            if (mat.HasProperty(BaseColorId))
+            {
+                Color c = mat.GetColor(BaseColorId);
+                c.a = alpha;
+                mat.SetColor(BaseColorId, c);
+            }
+            else if (mat.HasProperty("_Color"))
+            {
+                Color c = mat.GetColor("_Color");
+                c.a = alpha;
+                mat.SetColor("_Color", c);
+            }
         }
     }
 }
