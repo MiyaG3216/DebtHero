@@ -43,6 +43,11 @@ public class DraggableSealCard : MonoBehaviour, IBeginDragHandler, IDragHandler,
         _dragGhost.transform.SetParent(_canvas.transform, false);
         _dragGhost.transform.SetAsLastSibling();
 
+        // ゴーストにcanvasをつけて最前面に移動
+        var ghostCanvas = _dragGhost.AddComponent<Canvas>();
+        ghostCanvas.overrideSorting = true;
+        ghostCanvas.sortingOrder = 150;
+
         var img = _dragGhost.AddComponent<Image>();
         img.sprite = GameDataManager.Instance != null ? GameDataManager.Instance.GetSealIcon(_sealType) : null;
         img.raycastTarget = false;

@@ -40,6 +40,10 @@ public class GameDataManager : MonoBehaviour
     public int Coins = 5;
     public int MaxCheats = 5;
 
+    [Header("チュートリアル設定")]
+    public bool IsTutorialEnabled = false;
+    public bool HasCompletedCheatTutorial = false;
+
     [Header("ダイス編成")]
     public List<Dice> PlayerDiceList = new List<Dice>();
 
@@ -199,6 +203,9 @@ public class GameDataManager : MonoBehaviour
                 PlayerDiceList.Add(new Dice(DiceType.Nomal));
             }
         }
+
+        IsTutorialEnabled = false;
+        HasCompletedCheatTutorial = !IsTutorialEnabled;
     }
 
     public StageData GetCurrentStageData()

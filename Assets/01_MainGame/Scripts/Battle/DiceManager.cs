@@ -2,6 +2,8 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using UnityEditor.ShaderKeywordFilter;
+using Unity.VisualScripting;
+
 
 
 
@@ -114,7 +116,7 @@ public class DiceManager : MonoBehaviour
         }
 
         // 投入後持ち上げて振る
-        if (_diceCup != null) _diceCup.AnimeteLiftAndShake(()=>IsWaitingForThrow = true);
+        if (_diceCup != null) _diceCup.AnimeteLiftAndShake(() => IsWaitingForThrow = true);
 
         // ジャラジャラ音を再生
         if (SoundManager.Instance != null) SoundManager.Instance.StartDiceShake();
@@ -313,6 +315,20 @@ public class DiceManager : MonoBehaviour
             {
                 slots[i] = -1;
                 break;
+            }
+        }
+    }
+
+    // チュートリアル用：未キープダイスに出目を割り当て
+    public void SetTutorialRerollValue(int[] rerollValues)
+    {
+        int valIdx = 0;
+        for (int i = 0; i < DiceList.Count; i++)
+        {
+            if (!DiceList[i].IsKept && valIdx < rerollValues.Length)
+            {
+                DiceList[i].SetValueDirectly(rerollValues[valIdx]);
+                valIdx++;
             }
         }
     }

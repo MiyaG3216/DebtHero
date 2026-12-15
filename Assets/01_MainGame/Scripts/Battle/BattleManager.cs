@@ -331,9 +331,20 @@ public class BattleManager : MonoBehaviour
     // リトライ時コイン消費処理
     public bool TryConsumeRetryCoins()
     {
+        // 1バトル目は消費コイン0でリトライ可能
+        int stageIdx = (GameDataManager.Instance != null) ? GameDataManager.Instance.CurrentStageIndex : 0;
+        if(stageIdx == 0)
+        {
+            if(GameDataManager.Instance != null) 
+                GameDataManager.Instance.Coins = _stageStartCoins;
+
+            return true;
+        }
+
+        // 2バトル目以降は1コイン消費
         if (_stageStartCoins < 1) return false;
 
-        // 1コイン消費
+        // コイン消費
         _stageStartCoins -= 1;
         if (GameDataManager.Instance != null)
             GameDataManager.Instance.Coins = _stageStartCoins;

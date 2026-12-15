@@ -83,13 +83,13 @@ public class DiceCupView : MonoBehaviour
             _cupRenderers = GetComponentsInChildren<Renderer>();
 
         _cachedMaterials.Clear();
-        foreach(var r in _cupRenderers)
+        foreach (var r in _cupRenderers)
         {
             if (r != null)
             {
-                foreach(var mat in r.materials)
+                foreach (var mat in r.materials)
                 {
-                    if(mat != null)_cachedMaterials.Add(mat);
+                    if (mat != null) _cachedMaterials.Add(mat);
                 }
             }
         }
@@ -204,11 +204,18 @@ public class DiceCupView : MonoBehaviour
 
 
     // カップを傾けてダイスを放り、定位置に戻る
-    public void ThrowAndReturn(Action OnReleaseDice)
+    public void ThrowAndReturn(Action onReleaseDice)
     {
+        StartCoroutine(ThrowSequenceRoutine(onReleaseDice));
+    }
+
+    private IEnumerator ThrowSequenceRoutine(Action onReleaseDice)
+    {
+        yield return new WaitForSeconds(0.5f);
+
         if (_currentActionCoroutine != null) StopCoroutine(_currentActionCoroutine);
 
-        StartCoroutine(ThrowAndReturnRoutine(OnReleaseDice));
+        yield return StartCoroutine(ThrowAndReturnRoutine(onReleaseDice));
     }
 
     private IEnumerator ThrowAndReturnRoutine(Action onReleaseDice)
@@ -267,8 +274,8 @@ public class DiceCupView : MonoBehaviour
             _rb.MoveRotation(Quaternion.Slerp(currentRot, _restRotation, t));
 
             // 定位置に戻る直前でAlphaを急激に1に戻す
-            float expT = Mathf.Pow(t,_alphaRestoreExp);
-            SetCupAlpha(Mathf.Lerp(_transparentAlpha,1.0f,expT));
+            float expT = Mathf.Pow(t, _alphaRestoreExp);
+            SetCupAlpha(Mathf.Lerp(_transparentAlpha, 1.0f, expT));
 
             yield return new WaitForFixedUpdate();
         }
@@ -297,7 +304,7 @@ public class DiceCupView : MonoBehaviour
         for (int i = 0; i < _cachedMaterials.Count; i++)
         {
             var mat = _cachedMaterials[i];
-            if(mat == null) continue;
+            if (mat == null) continue;
 
             if (mat.HasProperty(BaseColorId))
             {
