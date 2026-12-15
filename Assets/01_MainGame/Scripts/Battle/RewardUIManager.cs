@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 
@@ -42,10 +43,15 @@ public class RewardUIManager : MonoBehaviour
     [Header("ドラッグ＆ドロップ設定")]
     [SerializeField] private Canvas _mainCanvas;
 
+    [Header("警告")]
     [SerializeField] private GameObject _warningDialogPanel;
     [SerializeField] private TextMeshProUGUI _warningDialogText;
     [SerializeField] private Button _warningConfirmButton;
     [SerializeField] private Button _warningCancelButton;
+
+    [Header("チュートリアル")]
+    [SerializeField] private TutorialGuideUI _tutorialGuide;
+    private int _tutorialStep = 0;
 
     private SealType[] _offeredSlotSeals = new SealType[5] { SealType.None, SealType.None, SealType.None, SealType.None, SealType.None };
     private int _selectedDiceIndex = 0;             // 選択中のダイス
@@ -54,6 +60,7 @@ public class RewardUIManager : MonoBehaviour
     private int _selectedPassiveCardIndex = -1;
 
     private bool _initialSealSetup = false;     // 初期シール貼り付けフラグ
+    private float _tutorialStartTime = 0f;
 
     // ===== プロパティ =====
     public bool IsAnyPanelOpen
@@ -111,6 +118,9 @@ public class RewardUIManager : MonoBehaviour
     // ===== メソッド =====
     public void OpenRewardUI()
     {
+        // パッシブ獲得パネルを非表示
+        if(_passiveSelectPanel!=null)_passiveSelectPanel.SetActive(false);
+
         _selectedDiceIndex = 0;
 
         // 提示されたシールを5枠のスロットに固定表示（左詰め防止）
@@ -250,6 +260,53 @@ public class RewardUIManager : MonoBehaviour
 
             // 効果音の再生
             if (SoundManager.Instance != null) SoundManager.Instance.PlaySE(SeType.SealAttach);
+
+            // チュートリアル進行
+            bool isTutorial = (GameDataManager.Instance != null &&
+                               GameDataManager.Instance.IsTutorialEnabled &&
+                               _initialSealSetup);
+
+            if (isTutorial)
+            {
+                if (_tutorialStep == 0 && seal == SealType.Blaze)
+                {
+                    _tutorialStep = 1;
+                    if (_tutorialGuide != null)
+                        _tutorialGuide.HideAll();
+
+                    GameObject blazeButton = (_sealCardButtons.Count > 0) ? _sealCardButtons[0].gameObject : null;
+                    GameObject face1Btn = (_faceButtons.Count > 0) ? _faceButtons[0].gameObject : null;
+                    _tutorialGuide.HighLightTargets(blazeButton, face1Btn);
+
+                    _tutorialGuide.ShowMessage(
+                        "残りは好きなように貼ってみよう",
+                        Vector2.zero,
+                        true,
+                        () => { _tutorialGuide.HideAll(); });
+
+                }
+            }
+
+            // 3枚貼り終えた時
+            if (_rewardManager.RemainingPicks <= 0)
+            {
+                if (isTutorial)
+                {
+                    // 次へボタン以外を暗転し誘導
+                    _tutorialStep = 2;
+                    if (_tutorialGuide != null)
+                    {
+                        _tutorialGuide.HighLightTargets(_nextStageButton.gameObject);
+                        _tutorialGuide.ShowMessage(
+                            "準備完了！『次へ進む』を押して、次へ進もう",
+                            Vector2.zero,
+                            false);
+
+                        _tutorialGuide.PlayTapAnimation(_nextStageButton.GetComponent<RectTransform>());
+                    }
+                }
+            }
+
             UpdateRewardUI();
             return true;
         }
@@ -308,6 +365,8 @@ public class RewardUIManager : MonoBehaviour
     // 次のシーンへの遷移処理
     private void ExecuteNextStage()
     {
+        if (_tutorialGuide != null) _tutorialGuide.HideAll();
+
         if (_warningDialogPanel != null) _warningDialogPanel.SetActive(false);
         _nextStageButton.interactable = false;
 
@@ -334,6 +393,9 @@ public class RewardUIManager : MonoBehaviour
     // パッシブアイテム選択パネルを開く
     public void OpenPassiveRewardUI(int bossTier)
     {
+        // シールパネルを非表示にする
+        if(_rewardPanel!=null)_rewardPanel.SetActive(false);
+
         _currentOfferedPassives.Clear();
 
         if (bossTier == 1)
@@ -430,6 +492,39 @@ public class RewardUIManager : MonoBehaviour
     {
         _initialSealSetup = true;
         OpenRewardUI();
+
+        // チュートリアル時は誘導開始
+        if (GameDataManager.Instance != null && GameDataManager.Instance.IsTutorialEnabled)
+        {
+            StartCoroutine(StartRewardTutorialRoutine());
+        }
+    }
+
+    // 初期シールチュートリアル
+    private IEnumerator StartRewardTutorialRoutine()
+    {
+        _tutorialStep = 0;
+        _tutorialStartTime = Time.time;
+
+        // UIの配置が完了するまで待つ
+        yield return new WaitForSeconds(0.35f);
+
+        // シール貼り付け
+        GameObject blazeButton = (_sealCardButtons.Count > 0) ? _sealCardButtons[0].gameObject : null;
+        GameObject dice1Tab = (_diceTabButtons.Count > 0) ? _diceTabButtons[0].gameObject : null;
+        GameObject face1Btn = (_faceButtons.Count > 0) ? _faceButtons[0].gameObject : null;
+
+        if (_tutorialGuide != null)
+        {
+            _tutorialGuide.HighLightTargets(blazeButton, dice1Tab, face1Btn);
+            _tutorialGuide.ShowMessage("【ブレイズ】をドラッグして貼り付けよう。");
+
+            // アニメーション
+            if (blazeButton != null && face1Btn != null)
+                _tutorialGuide.PlayDragAnimetion(
+                    blazeButton.GetComponent<RectTransform>(),
+                    face1Btn.GetComponent<RectTransform>());
+        }
     }
 
     ////////////////////

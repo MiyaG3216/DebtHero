@@ -128,7 +128,7 @@ public class BattleUIManager : MonoBehaviour
     [SerializeField] private GameObject _gameOverPanel;
     [SerializeField] private Button _gameOverRetryButton;   // リスタートボタン
     [SerializeField] private Button _gameOverTitleButton;   // タイトルへ戻るボタン
-    
+
     [Header("ミッションパネル")]
     [SerializeField] private GameObject _missionPanel;          // ミッションパネル
     [SerializeField] private TextMeshProUGUI _turnMissionText;  // ターン数ミッション
@@ -156,6 +156,8 @@ public class BattleUIManager : MonoBehaviour
     private ScoreBreakdown _currentBreakDown;
 
     // ===== プロパティ =====
+    public bool IsTutorialButtonOverride = false;
+
     // 何らかのポップアップパネルが開いているかを取得
     public bool IsAnyPanelOpen
     {
@@ -282,7 +284,7 @@ public class BattleUIManager : MonoBehaviour
     // リトライボタン
     private void OnResultRetryClicked()
     {
-        if(_battleManager==null||!_battleManager.TryConsumeRetryCoins()) return;
+        if (_battleManager == null || !_battleManager.TryConsumeRetryCoins()) return;
 
         if (_gameOverPanel != null) _gameOverPanel.gameObject.SetActive(false);
 
@@ -291,7 +293,7 @@ public class BattleUIManager : MonoBehaviour
 
         // リトライ時効果音
         //if (SoundManager.Instance != null) SoundManager.InstancePlaySE();
-        
+
         // 現在のステージをリトライする
         if (GameDataManager.Instance != null)
         {
@@ -318,7 +320,7 @@ public class BattleUIManager : MonoBehaviour
     // タイトルへ戻るボタン
     private void OnGameOverTitleClicked()
     {
-        if(_gameOverPanel!=null)_gameOverPanel.gameObject.SetActive(false);
+        if (_gameOverPanel != null) _gameOverPanel.gameObject.SetActive(false);
         SceneManager.LoadScene("Scene_Title");
     }
 
@@ -425,6 +427,9 @@ public class BattleUIManager : MonoBehaviour
     {
         if (_battleManager == null || _diceManager == null) return;
 
+        // 所持パッシブの表示
+        UpdatePassiveDisplay();
+
         // 返済メーターの更新
         if (_quotaSlider != null)
         {
@@ -448,6 +453,9 @@ public class BattleUIManager : MonoBehaviour
         {
             _coinsText.text = $"所持コイン：{PlayerManager.Instance.Coins} C";
         }
+
+        // チュートリアル１ターン目はボタン表示をスキップ
+        if (IsTutorialButtonOverride) return;
 
         // リロール・役確定ボタン(ダイスロール中、詳細パネルOP中、イカサマ中は非表示にする)
         bool isRolling = _diceManager.IsAnyDiceRolling;
@@ -484,9 +492,6 @@ public class BattleUIManager : MonoBehaviour
 
         // イカサマボタンの活性・非活性
         UpdateCheatButtons(showControls);
-
-        // 所持パッシブの表示
-        UpdatePassiveDisplay();
     }
 
     // ステージリザルト
@@ -507,12 +512,12 @@ public class BattleUIManager : MonoBehaviour
             if (_gameOverPanel != null) _gameOverPanel.SetActive(true);
 
             // １コイン以上所持でリトライ可
-            int startCoins =(_battleManager!=null)?_battleManager.StageStartCoins:0;
+            int startCoins = (_battleManager != null) ? _battleManager.StageStartCoins : 0;
             bool canRetry = startCoins >= 1;
 
-            if(_gameOverRetryButton != null) 
+            if (_gameOverRetryButton != null)
                 _gameOverRetryButton.interactable = canRetry;
-            
+
             UpdateUI();
             return;
         }
@@ -586,6 +591,19 @@ public class BattleUIManager : MonoBehaviour
     private void UpdateCheatButtons(bool canInteract)
     {
         if (_cheatingManager == null || PlayerManager.Instance == null) return;
+
+        // イカサマチュートリアル未完了の場合は非表示（解説中は表示）
+        bool isUnfinished = (GameDataManager.Instance != null && !GameDataManager.Instance.HasCompletedCheatTutorial);
+        if (isUnfinished && !BattleTutorialController.IsExplainingCheats)
+        {
+            if (_cheatRerollButton != null) _cheatRerollButton.gameObject.SetActive(false);
+            if (_cheatFlipButton != null) _cheatFlipButton.gameObject.SetActive(false);
+            if (_cheatSetButton != null) _cheatSetButton.gameObject.SetActive(false);
+            if (_cheatRemainingText != null) _cheatRemainingText.gameObject.SetActive(false);
+            return;
+        }
+
+        if (_cheatRemainingText != null) _cheatRemainingText.gameObject.SetActive(true);
 
         int coins = (GameDataManager.Instance != null) ? GameDataManager.Instance.Coins : 0;
         int remaining = _cheatingManager.RemainingCheats;
@@ -1497,6 +1515,20 @@ public class BattleUIManager : MonoBehaviour
                 return (0f, 0f);
         }
     }
+
+    // 【チュートリアル用】指定したボタンだけを表示し、それ以外を非表示にする
+    public void SetTutorialButtonVisibility(
+        bool showThrow,
+        bool showReroll,
+        bool showSubmit,
+        bool showMission)
+    {
+        if (_throwButton != null) _throwButton.gameObject.SetActive(showThrow);
+        if (_rerollButton != null) _rerollButton.gameObject.SetActive(showReroll);
+        if (_submitButton != null) _submitButton.gameObject.SetActive(showSubmit);
+        if (_openMissionPanelButton != null) _openMissionPanelButton.gameObject.SetActive(showMission);
+    }
+
 
     ////////////////////
     /// デバッグ

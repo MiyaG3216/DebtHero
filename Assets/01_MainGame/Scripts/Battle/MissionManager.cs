@@ -50,6 +50,24 @@ public class MissionManager : MonoBehaviour
         TurnMissionReward = 3;
         StageMaxTurns = maxTurns;
 
+        // チュートリアル時のミッションを固定
+        bool isTutorial = (GameDataManager.Instance != null &&
+                           GameDataManager.Instance.IsTutorialEnabled &&
+                           GameDataManager.Instance.CurrentStageIndex == 0);
+
+        if (isTutorial)
+        {
+            TargetHandType = HandType.OnePair;
+            SetHandMissionRewardAndName(TargetHandType);
+
+            TargetNumber = 1;
+            RequiredNumberCount = 2;
+            CurrentNumberCount = 0;
+            IsNumberMissionCleared = false;
+            NumberMissionReward = 2;
+            return;
+        }
+
         // ショップ1訪問をチェック
         bool isBeforeShop1 = false;
         if (GameDataManager.Instance != null) isBeforeShop1 = GameDataManager.Instance.CurrentStageIndex < 2;
@@ -203,7 +221,7 @@ public class MissionManager : MonoBehaviour
     {
         IsTurnMissionCleared = false;
         IsHandMissionCleared = false;
-        IsNumberMissionCleared=false;
+        IsNumberMissionCleared = false;
         CurrentNumberCount = 0;
     }
 }

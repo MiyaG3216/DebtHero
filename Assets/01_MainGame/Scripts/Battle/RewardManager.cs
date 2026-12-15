@@ -33,10 +33,10 @@ public class RewardManager : MonoBehaviour
         if (GameDataManager.Instance != null && !GameDataManager.Instance.HasSetupInitialSeals)
         {
             PrepareRewardSeals();
-            
-            if (_rewardUIManager != null) 
+
+            if (_rewardUIManager != null)
                 _rewardUIManager.OpenInitialSealUI();
-            
+
             return;
         }
 
@@ -52,18 +52,34 @@ public class RewardManager : MonoBehaviour
 
         // 中ボス後ならパッシブ選択を先に開く
         if (midBossTier > 0 && _rewardUIManager != null)
-            _rewardUIManager.OpenPassiveRewardUI(midBossTier);        
-        else        
+            _rewardUIManager.OpenPassiveRewardUI(midBossTier);
+        else
             OpenRewardPhaseUI();
-        
+
     }
 
     // ===== メソッド =====
     // 報酬シールを決定する
     public void PrepareRewardSeals()
     {
-        // 報酬ドロップ9種から5種を重複なしで抽選
-        CurrentOfferSeals = _allSealPool.OrderBy(x => Random.value).Take(5).ToList();
+        bool isTutorial = (GameDataManager.Instance != null && GameDataManager.Instance.IsTutorialEnabled);
+        
+        // チュートリアル処理
+        if (isTutorial)
+        {
+            // 1枚目をブレイズに固定
+            CurrentOfferSeals.Clear();
+            CurrentOfferSeals.Add(SealType.Blaze);
+
+            var remainingPool = _allSealPool.Where(x => x != SealType.Blaze).OrderBy(x => Random.value).Take(4);
+            CurrentOfferSeals.AddRange(remainingPool);
+        }
+        else
+        {
+            // チュートリアル以外はランダムに5枚抽選
+            CurrentOfferSeals = _allSealPool.OrderBy(x => Random.value).Take(5).ToList();
+        }
+
         RemainingPicks = 3;
     }
 
